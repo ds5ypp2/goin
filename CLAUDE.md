@@ -105,8 +105,8 @@ src/
 
 ## 알려진 문제 / TODO
 
-- `App.tsx`에서 `./Layouts/RootLayout`으로 import하지만 실제 폴더는 `src/layouts/` (소문자).
-  Windows에서는 동작하지만 Linux(배포·CI)에서는 **빌드 실패** → import 경로를 `./layouts/RootLayout`으로 고칠 것.
+- ✅ (해결) `layouts` 폴더 import 경로 대소문자 불일치 → `./layouts/RootLayout`으로 수정 완료. `npm run build`·`oxlint` 통과.
+  앞으로도 import 경로와 폴더명 대소문자를 정확히 맞출 것 (Linux 배포 환경은 대소문자 구분).
 - `src/Contents/` → `src/contexts/`로 이름 변경 권장 (Context 보관 폴더라는 의미).
 - 컴포넌트명 `Aichat` ↔ 파일명 `AiChat` 불일치 (기능 문제는 없음, 통일 권장).
 - 헤더 메뉴의 코인 링크는 현재 라우트 경로인 `/coin`으로 걸어야 함 (목록·상세 경로를 `/coins`로 통일하는 것도 고려).

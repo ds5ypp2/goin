@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom"
 
-import RootLayout from "./Layouts/RootLayout"
+import RootLayout from "./layouts/RootLayout"
 import Home from "./pages/Home"
 import Coin from "./pages/Coin"
 import CoinDetail from "./pages/CoinDetail"
