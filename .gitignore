@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 환경 변수 (DB 비밀번호 등) — 견본(.env.example)만 올림
+.env
+
+# 예전 임시 저장소 (JSON 파일, 회원 정보 포함) — 지금은 DB 사용, 혹시 남아 있으면 올리지 않음
+server/data/

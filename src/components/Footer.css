@@ -1,0 +1,23 @@
+/* 하단 바(푸터) 스타일 (MUI 사용 없음, 전부 CSS)
+   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+
+.footer {
+  padding: 20px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.footer p {
+  margin: 4px 0;
+}
+
+.footer strong {
+  color: var(--color-text-secondary);
+}
+
+.footer-copy {
+  margin-top: 8px;
+}

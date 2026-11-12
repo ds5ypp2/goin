@@ -1,0 +1,115 @@
+/* 로그인 / 회원가입 페이지 스타일 (색·크기 값은 src/styles/tokens.css 의 변수 사용)
+   ※ 이 페이지에서 MUI로 처리하는 부분
+     - 로그인 / 회원가입 탭: @mui/material 의 Tabs, Tab
+         → 탭 글자색·선택 밑줄 색은 src/styles/muiTheme.ts (tokens.css 의 --mui-tab-*)
+         → 탭 바깥 여백·아래 구분선만 이 파일의 .login-tabs 에서 조정
+   나머지(카드, 입력창, 버튼, 안내 문구)는 모두 이 파일에서 관리 */
+
+/* 상단 바·푸터 사이에서 카드를 가운데 배치 */
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.login-title {
+  margin: 0 0 16px;
+  font-size: var(--font-size-page-title);
+  text-align: center;
+}
+
+/* MUI Tabs 바깥 (안쪽 탭 색은 muiTheme.ts) */
+.login-tabs {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ---------- 폼 ---------- */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.login-field small {
+  color: var(--color-text-muted);
+}
+
+.login-field input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lg);
+}
+
+.login-field input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.login-message {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--font-size-md);
+}
+
+.login-submit {
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: var(--color-primary-hover);
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 회원가입 완료 등 성공 안내 */
+.login-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--color-bg-subtle);
+  color: var(--color-login);
+  font-size: var(--font-size-md);
+}
+
+.login-home {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: var(--font-size-md);
+}
+
+.login-home a {
+  color: var(--color-text-secondary);
+}

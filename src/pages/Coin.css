@@ -1,0 +1,176 @@
+/* 코인 목록 페이지 스타일
+   ※ 이 페이지에서 MUI로 처리하는 부분
+     - ☆/★ 버튼의 마우스 오버 설명 말풍선: @mui/material 의 Tooltip
+         → 말풍선 색·글자 크기는 src/styles/muiTheme.ts (tokens.css 의 --mui-tooltip-*)
+   나머지(별 버튼 모양 포함)는 모두 이 파일의 CSS
+   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+
+.coin-page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--page-padding);
+}
+
+.coin-toolbar {
+  display: flex;
+  flex-wrap: wrap; /* 화면이 좁으면 검색창이 아래 줄로 내려감 */
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.coin-title {
+  margin: 0;
+  font-size: var(--font-size-page-title);
+}
+
+.coin-search {
+  flex: 1;
+  max-width: 320px;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  font-size: var(--font-size-base);
+}
+
+.coin-message {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.coin-error {
+  color: var(--color-error);
+}
+
+/* ---------- 표 ---------- */
+
+.coin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-base);
+}
+
+.coin-table th {
+  padding: 0;
+  border-bottom: 2px solid var(--color-border);
+  text-align: right;
+}
+
+/* 코인명 열(두 번째, 첫 번째는 ★ 열)은 왼쪽 정렬 */
+.coin-table th:nth-child(2) {
+  text-align: left;
+}
+
+/* 표 제목 = 정렬 버튼 */
+.coin-sort {
+  padding: 10px 8px;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coin-sort:hover {
+  color: var(--color-text);
+}
+
+.coin-sort-mark {
+  margin-left: 4px;
+  font-size: var(--font-size-2xs);
+}
+
+.coin-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.coin-row {
+  cursor: pointer;
+}
+
+.coin-row:hover {
+  background: var(--color-bg-subtle);
+}
+
+.coin-name {
+  font-weight: 600;
+}
+
+.coin-code,
+.coin-sub {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* 숫자 칸: 오른쪽 정렬 + 숫자 폭을 같게 해서 자릿수가 세로로 맞도록 */
+.coin-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 상승 / 하락 색 (RISE / FALL / EVEN 은 업비트 change 값을 그대로 클래스명으로 사용) */
+.coin-num.RISE,
+.coin-num.RISE .coin-sub {
+  color: var(--color-rise);
+}
+
+.coin-num.FALL,
+.coin-num.FALL .coin-sub {
+  color: var(--color-fall);
+}
+
+/* ---------- 선호관리 ---------- */
+
+/* 검색창 + "선호만 보기" 묶음 */
+.coin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.coin-only-fav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 맨 앞 별 열: 폭을 좁게 고정 */
+.coin-table th.coin-fav-col,
+.coin-table td.coin-fav-col {
+  width: 40px;
+  padding-left: 4px;
+  padding-right: 0;
+  text-align: center;
+}
+
+.coin-fav-head {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.coin-star {
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-title);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.coin-star:hover,
+.coin-star.is-on {
+  color: var(--color-favorite);
+}

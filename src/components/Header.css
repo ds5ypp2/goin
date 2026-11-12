@@ -1,0 +1,97 @@
+/* 상단 바 스타일 (색·크기 값은 src/styles/tokens.css 의 변수 사용)
+   ※ 이 컴포넌트에서 MUI로 처리하는 부분
+     - 전원 아이콘 모양: @mui/icons-material 의 PowerSettingsNewIcon
+         → 아이콘 색은 아래 .header-power 의 color(currentColor)를 따라감
+     - 화면 모드 아이콘: @mui/icons-material 의 DarkModeOutlined(달) / LightModeOutlined(해)
+         → 아이콘 색은 .header-mode 의 color 를 따라감
+     - 마우스 오버 설명 말풍선: @mui/material 의 Tooltip
+         → 말풍선 색·글자 크기는 src/styles/muiTheme.ts (tokens.css 의 --mui-tooltip-*)
+   나머지 배치·색·글꼴은 모두 이 파일에서 관리 */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: var(--header-height);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.header-logo {
+  font-size: var(--font-size-title-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.header-nav {
+  display: flex;
+  gap: 16px;
+}
+
+.header-link {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.header-link:hover {
+  color: var(--color-text);
+}
+
+/* NavLink가 현재 페이지일 때 자동으로 붙이는 클래스 */
+.header-link.active {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* 오른쪽 끝 묶음 (닉네임 + 전원 버튼)
+   margin-left: auto → 남는 공간을 왼쪽에 몰아서 오른쪽 끝으로 밀어냄 */
+.header-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-nickname {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+/* 동그란 아이콘 버튼 틀 — 화면 모드·전원 버튼 공통 (안쪽 아이콘 그림은 MUI) */
+.header-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.header-icon-btn:hover {
+  background: var(--color-bg-hover);
+}
+
+/* 화면 모드 버튼: 보조 글자색 (마우스를 올리면 진하게) */
+.header-mode {
+  color: var(--color-text-secondary);
+}
+
+.header-mode:hover {
+  color: var(--color-text);
+}
+
+/* 전원 버튼 색 = "누르면 일어날 일"
+   MUI 아이콘은 color: currentColor 를 따르므로, 부모 글자색만 바꾸면 아이콘 색이 바뀜 */
+.header-power.is-off {
+  color: var(--color-login); /* 로그아웃 상태 → 초록(누르면 로그인) */
+}
+
+.header-power.is-on {
+  color: var(--color-logout); /* 로그인 상태 → 빨강(누르면 로그아웃) */
+}

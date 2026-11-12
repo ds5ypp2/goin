@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 브라우저 탭 아이콘: 디자인 마무리 후 로고와 함께 public/ 에 넣고 아래 주석을 풀 것 (Vite 기본 아이콘은 2026-11-12 삭제)
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>goin</title>
+    <!-- 화면 모드(밝게/어둡게)를 화면이 그려지기 "전에" 정함 → 다크 모드에서 흰 화면이 번쩍이지 않음
+         저장된 선택(localStorage "goin.theme") → 없으면 컴퓨터 설정. 전환 버튼은 src/hooks/useColorMode.ts -->
+    <script>
+      try {
+        var saved = localStorage.getItem("goin.theme")
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.dataset.theme = dark ? "dark" : "light"
+      } catch (e) {
+        document.documentElement.dataset.theme = "light"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

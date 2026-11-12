@@ -1,0 +1,16 @@
+/* 단위 안내 스타일 (MUI 사용 없음, 전부 CSS)
+   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+
+.unit-guide {
+  display: flex;
+  flex-wrap: wrap; /* 좁은 화면에서는 여러 줄로 */
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.unit-guide b {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}

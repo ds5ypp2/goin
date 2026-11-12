@@ -1,0 +1,16 @@
+/* 전체 공통 스타일 (main.tsx 에서 import)
+   브라우저 기본 여백을 없애고 글꼴·박스 크기 계산 방식을 통일
+   색·글꼴 값은 src/styles/tokens.css 에서 관리 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-bg);
+}

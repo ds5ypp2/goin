@@ -1,0 +1,12 @@
+/* 레이아웃 틀 (MUI 사용 없음)
+   화면 높이를 꽉 채우는 세로 배치 → main 이 남는 공간을 차지 → 푸터는 항상 맨 아래 */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* 100vh = 화면 높이 전체 */
+}
+
+.layout-main {
+  flex: 1;
+}

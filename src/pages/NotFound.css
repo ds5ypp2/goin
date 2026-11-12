@@ -1,0 +1,29 @@
+/* 404 오류 화면 스타일 (MUI 사용 없음, 전부 CSS)
+   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+
+/* 화면 한가운데에 문장 배치 */
+.notfound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100vh;
+  padding: 16px;
+  text-align: center;
+}
+
+.notfound-text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+}
+
+.notfound-link {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.notfound-link:hover {
+  color: var(--color-text);
+}

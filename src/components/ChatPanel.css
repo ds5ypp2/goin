@@ -1,0 +1,209 @@
+/* AI 상담 대화창 스타일 — 삭제 확인 창은 MUI Dialog(components/ConfirmDialog.tsx, 모양은 ConfirmDialog.css·muiTheme.ts), 나머지는 전부 CSS
+   색·크기 값은 src/styles/tokens.css 의 변수 사용 (말풍선 색: --color-chat-*) */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 60vh;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* ---------- 머리글: 제목 / 코인 링크 / 제목 변경·삭제 ---------- */
+.chat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-title {
+  margin: 0;
+  font-size: var(--font-size-title-sm);
+}
+
+.chat-coin-link {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.chat-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.chat-title-form {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+}
+
+.chat-title-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+/* ---------- 버튼 ---------- */
+.chat-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.chat-btn:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+.chat-btn.is-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chat-btn.is-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.chat-btn.is-danger {
+  color: var(--color-error);
+}
+
+.chat-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------- 대화 내용 ---------- */
+.chat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 60vh;
+  overflow-y: auto; /* 대화가 길면 이 부분만 스크롤 */
+  padding: 16px;
+}
+
+.chat-center {
+  margin: auto;
+  padding: 24px 16px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  text-align: center;
+}
+
+.chat-msg {
+  max-width: 80%;
+}
+
+.chat-msg p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  white-space: pre-wrap; /* 답변의 줄바꿈을 그대로 표시 */
+  word-break: break-word;
+}
+
+/* 내 질문: 오른쪽 */
+.chat-msg.is-user {
+  align-self: flex-end;
+}
+
+.chat-msg.is-user p {
+  background: var(--color-chat-user-bg);
+  color: var(--color-chat-user-text);
+}
+
+/* AI 답변: 왼쪽 */
+.chat-msg.is-assistant {
+  align-self: flex-start;
+}
+
+.chat-msg.is-assistant p {
+  background: var(--color-chat-ai-bg);
+  color: var(--color-chat-ai-text);
+}
+
+.chat-msg.is-pending p {
+  color: var(--color-text-muted);
+}
+
+/* ---------- 입력창 ---------- */
+.chat-input {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.chat-input textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--font-size-base);
+  resize: vertical;
+}
+
+.chat-error {
+  margin: 0 0 8px;
+  color: var(--color-error);
+  font-size: var(--font-size-md);
+}
+
+/* ---------- 새 대화 / 이어가기 선택 ---------- */
+.chat-choice {
+  margin: auto;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.chat-choice-title {
+  margin: 0 0 16px;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.chat-choice-sub {
+  margin: 24px 0 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.chat-choice-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-choice-list a {
+  display: block;
+  padding: 6px;
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+}
+
+.chat-choice-list span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
