@@ -83,7 +83,7 @@ const trimRows = `document.querySelectorAll(".coin-row").forEach((r, i) => { if 
 // ---------- 화면·상태 목록 ----------
 // wait: 준비됐는지 확인하는 JS 식 / act: 준비 후 실행할 JS (배열이면 차례로, 각 단계 뒤 대기식) / hover: 마우스 올릴 요소
 const SHOTS = {
-  home_out: { name: "메인 · 로그아웃 (자세히 + 전원 Tooltip)", url: "/", mocks: loggedOut(), wait: `!!document.querySelector(".movers-card")`, hover: ".header-power" },
+  home_out: { name: "메인 · 로그아웃 (자세히 + 전원 Tooltip)", url: "/", mocks: loggedOut(), wait: `!!document.querySelector(".movers-item")`, hover: ".header-power" },
   home_in: { name: "메인 · 로그인 (간단히 + 선호 6개/전체 보기 + AI 요약)", url: "/", mocks: loggedIn(), wait: `!!document.querySelector(".fav-item") && !!document.querySelector(".summary-text")` },
   home_empty: {
     name: "메인 · 로그인 · 빈 상태 (조건에 맞는 코인 없음 + 선호 0개 + 요약 불러오는 중)",
@@ -94,7 +94,7 @@ const SHOTS = {
       "GET /api/coins": coinsModified((c) => ({ ...c, tradePrice24h: Math.min(c.tradePrice24h, 5_000_000_000) })),
       "GET /api/ai/summary": HOLD,
     }),
-    wait: `!!document.querySelector(".fav-empty") && document.body.innerText.includes("조건에 맞는 코인이 없습니다")`,
+    wait: `document.body.innerText.includes("아직 선호 코인이 없어요") && document.body.innerText.includes("조건에 맞는 코인이 없어요")`,
   },
   coin_out: { name: "코인 목록 · 로그아웃", url: "/coin", mocks: loggedOut(), wait: `!!document.querySelector(".coin-row")`, act: trimRows },
   coin_in: { name: "코인 목록 · 로그인 (☆/★ + 선호만 보기 체크)", url: "/coin", mocks: loggedIn(), wait: `document.querySelectorAll(".coin-star.is-on").length > 0`, act: trimRows },
@@ -104,17 +104,17 @@ const SHOTS = {
     url: "/coin",
     mocks: loggedOut(),
     wait: `!!document.querySelector(".coin-row")`,
-    act: [[`__fill(document.querySelector(".coin-search"), "없는코인")`, `!!document.querySelector(".coin-message")`]],
+    act: [[`__fill(document.querySelector(".coin-search input"), "없는코인")`, `document.body.innerText.includes("코인이 없어요")`]],
   },
-  coin_loading: { name: "코인 목록 · 불러오는 중", url: "/coin", mocks: loggedOut({ "GET /api/coins": HOLD }), wait: `!!document.querySelector(".coin-message")` },
+  coin_loading: { name: "코인 목록 · 불러오는 중", url: "/coin", mocks: loggedOut({ "GET /api/coins": HOLD }), wait: `!!document.querySelector(".coin-sk-row")` },
   coin_error: {
     name: "코인 목록 · 오류",
     url: "/coin",
     mocks: loggedOut({ "GET /api/coins": json({ message: "시세 정보를 가져오지 못했습니다." }, 502) }),
-    wait: `!!document.querySelector(".coin-error")`,
+    wait: `!!document.querySelector(".state-icon.is-error")`,
   },
-  detail: { name: "코인 상세 · 비트코인 (로그인, ★ 켜짐)", url: "/coin/KRW-BTC", mocks: loggedIn(), wait: `!!document.querySelector(".detail-price-now") && !!document.querySelector(".detail-fav.is-on")` },
-  detail_404: { name: "코인 상세 · 없는 코인", url: "/coin/KRW-NOPE", mocks: loggedOut(), wait: `document.body.innerText.includes("존재하지 않는 코인입니다")` },
+  detail: { name: "코인 상세 · 비트코인 (로그인, ★ 켜짐)", url: "/coin/KRW-BTC", mocks: loggedIn(), wait: `!!document.querySelector(".detail-price") && !!document.querySelector(".detail-fav.is-on")` },
+  detail_404: { name: "코인 상세 · 없는 코인", url: "/coin/KRW-NOPE", mocks: loggedOut(), wait: `document.body.innerText.includes("존재하지 않는 코인이에요")` },
   login_joined: {
     name: "로그인 · 회원가입 완료 안내 (아이디 미리 채움)",
     url: "/login?tab=signup",
@@ -125,7 +125,7 @@ const SHOTS = {
         `{ const f = document.querySelectorAll("#panel-signup input"); __fill(f[0], "new@goin.dev"); __fill(f[1], "새회원"); __fill(f[2], "12345678"); __fill(f[3], "12345678") }`,
         `document.querySelector("#panel-signup input").value === "new@goin.dev"`,
       ],
-      [`document.querySelector(".login-submit").click()`, `!!document.querySelector(".login-notice")`],
+      [`document.querySelector("form .btn.is-primary").click()`, `!!document.querySelector(".note.is-ok")`],
     ],
   },
   signup_error: {
@@ -135,10 +135,10 @@ const SHOTS = {
     wait: `!!document.querySelector("#panel-signup")`,
     act: [
       [`{ const f = document.querySelectorAll("#panel-signup input"); __fill(f[0], "new@goin.dev"); __fill(f[1], "새회원"); __fill(f[2], "1234") }`, `document.querySelectorAll("#panel-signup input")[2].value === "1234"`],
-      [`document.querySelector(".login-submit").click()`, `!!document.querySelector(".login-message")`],
+      [`document.querySelector("form .btn.is-primary").click()`, `!!document.querySelector(".note.is-error")`],
     ],
   },
-  ai_new: { name: "AI 상담 · 새 일반 대화 (/ai)", url: "/ai", mocks: loggedIn(), wait: `!!document.querySelector(".ai-conv-item") && !!document.querySelector(".chat-center")` },
+  ai_new: { name: "AI 상담 · 새 일반 대화 (/ai)", url: "/ai", mocks: loggedIn(), wait: `!!document.querySelector(".ai-conv-item") && !!document.querySelector(".chat-intro")` },
   ai_choice: { name: "AI 상담 · 코인 대화 선택 (새 대화 / 이어가기)", url: "/ai?market=KRW-BTC", mocks: loggedIn(), wait: `!!document.querySelector(".chat-choice")` },
   ai_coin_new: {
     name: "AI 상담 · 코인 새 대화 (입력창에 '○○에 대하여')",
@@ -152,8 +152,8 @@ const SHOTS = {
     mocks: loggedIn({ "POST /api/ai/conversations/3/messages": HOLD }),
     wait: `document.querySelectorAll(".chat-msg").length === 4 && !!document.querySelector(".ai-conv-item")`,
     act: [
-      [`__fill(document.querySelector(".chat-input textarea"), "그럼 지금 가격은 1년 범위에서 어디쯤이에요?")`, `!document.querySelector(".chat-input button").disabled`],
-      [`document.querySelector(".chat-input button").click()`, `!!document.querySelector(".is-pending")`],
+      [`__fill(document.querySelector(".chat-input textarea"), "그럼 지금 가격은 1년 범위에서 어디쯤이에요?")`, `!document.querySelector(".chat-send").disabled`],
+      [`document.querySelector(".chat-send").click()`, `!!document.querySelector(".is-pending")`],
     ],
   },
   ai_quota: {
@@ -161,14 +161,14 @@ const SHOTS = {
     url: "/ai/3",
     mocks: loggedIn({ "GET /api/ai/usage": json({ used: 20, limit: 20 }) }),
     wait: `!!document.querySelector(".ai-usage.is-full") && document.querySelectorAll(".chat-msg").length === 4`,
-    act: [[`[...document.querySelectorAll(".chat-actions .chat-btn")][0].click()`, `!!document.querySelector(".chat-title-form")`]],
+    act: [[`[...document.querySelectorAll(".chat-actions button")][0].click()`, `!!document.querySelector(".chat-title-form")`]],
   },
   ai_delete: {
     name: "AI 상담 · 삭제 확인 창 (MUI Dialog)",
     url: "/ai/3",
     mocks: loggedIn(),
     wait: `document.querySelectorAll(".chat-msg").length === 4 && !!document.querySelector(".ai-conv-item")`,
-    act: [[`document.querySelector(".chat-btn.is-danger").click()`, `!!document.querySelector(".MuiDialog-paper")`]],
+    act: [[`document.querySelector(".chat-actions .is-danger-text").click()`, `!!document.querySelector(".MuiDialog-paper")`]],
   },
   notfound: { name: "404 오류 화면", url: "/abc", mocks: loggedOut(), wait: `!!document.querySelector(".notfound")` },
 }

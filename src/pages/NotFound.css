@@ -1,29 +1,31 @@
 /* 404 오류 화면 스타일 (MUI 사용 없음, 전부 CSS)
-   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   버튼·제목 모양은 App.css 공통 부품, 값은 tokens.css 변수 */
 
-/* 화면 한가운데에 문장 배치 */
+/* 화면 한가운데에 배치 */
 .notfound {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: var(--space-4);
   min-height: 100vh;
-  padding: 16px;
+  padding: var(--space-10) var(--space-4);
   text-align: center;
 }
 
-.notfound-text {
+/* 큰 청록 "404" — 글자 크기 단계의 유일한 예외(--font-size-hero) */
+.notfound-code {
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-title);
+  color: var(--color-primary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: -0.06em;
 }
 
-.notfound-link {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-}
-
-.notfound-link:hover {
-  color: var(--color-text);
+@media (max-width: 640px) {
+  .notfound-code {
+    font-size: 72px; /* 모바일에서만 작게 (96px 은 390px 화면에서 너무 큼) */
+  }
 }

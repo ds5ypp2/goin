@@ -24,7 +24,7 @@ function ConfirmDialog({ open, title, message, confirmLabel = "확인", danger, 
   return (
     <Dialog open={open} onClose={onClose} aria-labelledby="confirm-title" aria-describedby="confirm-message">
       <div className="confirm">
-        <h2 id="confirm-title" className="confirm-title">
+        <h2 id="confirm-title" className="title-sm">
           {title}
         </h2>
         <p id="confirm-message" className="confirm-message">
@@ -32,10 +32,10 @@ function ConfirmDialog({ open, title, message, confirmLabel = "확인", danger, 
         </p>
         <div className="confirm-actions">
           {/* autoFocus: 창이 열리면 "취소"에 먼저 포커스 → Enter 를 잘못 눌러도 삭제되지 않음 */}
-          <button type="button" className="confirm-btn" onClick={onClose} autoFocus>
+          <button type="button" className="btn is-secondary is-small" onClick={onClose} autoFocus>
             취소
           </button>
-          <button type="button" className={`confirm-btn ${danger ? "is-danger" : "is-primary"}`} onClick={onConfirm}>
+          <button type="button" className={`btn is-small ${danger ? "is-danger" : "is-primary"}`} onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>

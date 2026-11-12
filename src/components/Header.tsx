@@ -29,42 +29,49 @@ function Header() {
 
   return (
     <header className="header">
-      <Link to="/" className="header-logo">
-        goin
-      </Link>
+      <div className="header-inner">
+        <Link to="/" className="header-logo">
+          <i className="header-logo-mark" aria-hidden="true" />
+          goin
+        </Link>
 
-      <nav className="header-nav">
-        <NavLink to="/coin" className="header-link">
-          코인
-        </NavLink>
-        <NavLink to="/ai" className="header-link">
-          AI상담
-        </NavLink>
-      </nav>
+        <nav className="header-nav">
+          <NavLink to="/coin" className="header-link">
+            코인
+          </NavLink>
+          <NavLink to="/ai" className="header-link">
+            AI상담
+          </NavLink>
+        </nav>
 
-      {/* 로그인 상태면 닉네임 표시 (margin-left:auto 로 오른쪽 끝 묶음 시작) */}
-      <div className="header-user">
-        {user && <span className="header-nickname">{user.nickname}님</span>}
-
-        {/* 화면 모드 전환 (MUI 아이콘 + Tooltip). 로그인과 상관없이 항상 표시 */}
-        <Tooltip title={modeLabel}>
-          <button type="button" className="header-icon-btn header-mode" aria-label={modeLabel} onClick={toggle}>
-            {mode === "dark" ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
-          </button>
-        </Tooltip>
-
-        {/* MUI Tooltip = 마우스를 올리면 뜨는 설명, aria-label = 화면 낭독기가 읽는 이름 */}
-        <Tooltip title={powerLabel}>
-          {user ? (
-            <button type="button" className="header-icon-btn header-power is-on" aria-label={powerLabel} onClick={logout}>
-              <PowerSettingsNewIcon />
-            </button>
-          ) : (
-            <Link to="/login" state={loginState} className="header-icon-btn header-power is-off" aria-label={powerLabel}>
-              <PowerSettingsNewIcon />
-            </Link>
+        {/* 로그인 상태면 닉네임 표시 (margin-left:auto 로 오른쪽 끝 묶음 시작) */}
+        <div className="header-user">
+          {user && (
+            <span className="header-nickname">
+              <b>{user.nickname}</b>님
+            </span>
           )}
-        </Tooltip>
+
+          {/* 화면 모드 전환 (MUI 아이콘 + Tooltip). 로그인과 상관없이 항상 표시 */}
+          <Tooltip title={modeLabel}>
+            <button type="button" className="header-icon-btn header-mode" aria-label={modeLabel} onClick={toggle}>
+              {mode === "dark" ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+            </button>
+          </Tooltip>
+
+          {/* MUI Tooltip = 마우스를 올리면 뜨는 설명, aria-label = 화면 낭독기가 읽는 이름 */}
+          <Tooltip title={powerLabel}>
+            {user ? (
+              <button type="button" className="header-icon-btn header-power is-on" aria-label={powerLabel} onClick={logout}>
+                <PowerSettingsNewIcon />
+              </button>
+            ) : (
+              <Link to="/login" state={loginState} className="header-icon-btn header-power is-off" aria-label={powerLabel}>
+                <PowerSettingsNewIcon />
+              </Link>
+            )}
+          </Tooltip>
+        </div>
       </div>
     </header>
   )

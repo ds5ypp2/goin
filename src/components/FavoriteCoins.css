@@ -1,96 +1,68 @@
 /* 메인 "선호 코인" 구역 스타일 (MUI 사용 없음, 전부 CSS)
-   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   카드·알약·빈 상태 모양은 App.css 공통 부품, 값은 tokens.css 변수 */
 
-.fav-empty {
-  margin: 0;
-  padding: 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-
-.fav-empty a {
-  color: var(--color-text-secondary);
-}
-
-/* 카드 테두리 (목록 + "전체 보기" 링크를 함께 감쌈) */
-.fav-box {
-  padding: 8px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-/* 목록, 넓은 화면에서는 2열 (최대 개수는 FavoriteCoins.tsx 의 HOME_LIMIT) */
-.fav-list {
+/* 칸 격자: PC 3열, 태블릿 2열 (최대 개수는 FavoriteCoins.tsx 의 HOME_LIMIT)
+   칸 사이 1px 틈으로 바탕(선 색)이 보여서 가는 구분선처럼 보임 */
+.fav-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
   margin: 0;
   padding: 0;
   list-style: none;
+  background: var(--color-border-light);
 }
 
-/* 선호 코인이 HOME_LIMIT 개보다 많을 때: 오른쪽 아래 "전체 n개 보기 →" */
-.fav-more {
-  display: block;
-  padding: 10px 4px 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  text-align: right;
-  text-decoration: none;
-}
-
-.fav-more:hover {
-  color: var(--color-text);
-  text-decoration: underline;
-}
-
-@media (max-width: 640px) {
-  .fav-list {
-    grid-template-columns: 1fr;
-  }
+.fav-grid > li {
+  background: var(--color-surface);
 }
 
 .fav-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 4px;
-  border-bottom: 1px solid var(--color-border-light);
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
   color: inherit;
   text-decoration: none;
-  font-size: var(--font-size-base);
-  font-variant-numeric: tabular-nums;
 }
 
-.fav-item:hover {
+a.fav-item:hover {
   background: var(--color-bg-subtle);
 }
 
 .fav-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
 }
 
 .fav-star {
+  display: inline-flex;
   color: var(--color-favorite);
 }
 
-.fav-price,
-.fav-rate {
-  text-align: right;
+.fav-price {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
 }
 
-.fav-rate {
-  min-width: 80px;
+@media (max-width: 960px) {
+  .fav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.fav-list .RISE {
-  color: var(--color-rise);
-}
+@media (max-width: 640px) {
+  .fav-item {
+    padding: var(--space-3) var(--space-4);
+  }
 
-.fav-list .FALL {
-  color: var(--color-fall);
+  .fav-price {
+    font-size: var(--font-size-lg);
+  }
 }

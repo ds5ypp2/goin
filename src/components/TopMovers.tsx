@@ -1,23 +1,20 @@
-/* 등락률 상·하위 3개 (메인 화면용)
+/* 등락률 상·하위 3개 (메인 화면용) + 메인 페이지 제목 줄
    - 데이터는 코인 목록과 같은 useCoins() 를 재사용 (서버 캐시 덕분에 요청이 늘어도 업비트 부담 없음)
    - compact props 로 표시 수준 전환 (설계 결정 4번)
-       compact = false (로그아웃 상태, 자세히): 순위, 이름, 현재가, 등락률 / 등락 금액(▲▼), 거래대금
-       compact = true  (로그인 상태, 간단히): 이름 + 등락률(▲▼)만
+       compact = false (로그아웃 상태, 자세히): 순위, 이름·코드, 현재가, 등락률 / 등락 금액(▲▼), 거래대금
+       compact = true  (로그인 상태, 간단히): 순위, 이름 + 등락률(▲▼)만
    - 각 코인을 누르면 상세 페이지로 이동
-   - 📝 보류: 작은 시세 그래프(스파크라인)는 디자인을 보고 나중에 결정 */
+   - 페이지 제목 줄("오늘의 시장")도 여기서 그림: 오른쪽 최소 거래대금 선택이 이 컴포넌트의 상태라서
+   - 📝 보류: 작은 시세 그래프(스파크라인)는 넣지 않음 (리디자인에도 없음) */
 
 import { Link } from "react-router-dom"
 import { useCoins } from "../hooks/useCoins"
 import { MIN_TRADE_OPTIONS, useMinTradePrice } from "../hooks/useMinTradePrice"
 import type { Coin } from "../types/coin"
-import {
-  changeMark,
-  formatChangePrice,
-  formatPrice,
-  formatRate,
-  formatTradePrice,
-} from "../utils/format"
+import { changeMark, formatChangePrice, formatPrice, formatRate, formatTradePrice } from "../utils/format"
 import Amount from "./Amount"
+import Icon from "./Icon"
+import UnitGuide from "./UnitGuide"
 import "./TopMovers.css"
 
 type TopMoversProps = {
@@ -28,7 +25,7 @@ const COUNT = 3
 
 function TopMovers({ compact = false }: TopMoversProps) {
   const { coins, loading, error } = useCoins()
-  // 최소 거래대금 설정 (브라우저 저장, 기본 10억) — 6단계 이후 DB 저장 여부 재질문 예정
+  // 최소 거래대금 설정 (로그인 시 회원별 저장, 아니면 브라우저 저장)
   const { minTradePrice, setMinTradePrice } = useMinTradePrice()
 
   // 1) 거래대금이 기준 이상인 코인만 남김
@@ -40,78 +37,133 @@ function TopMovers({ compact = false }: TopMoversProps) {
   const top = sorted.slice(0, COUNT)
   const bottom = sorted.slice(-COUNT).reverse() // 가장 많이 떨어진 코인이 1위
 
-  if (loading) return <p className="movers-message">불러오는 중…</p>
-  if (error) return <p className="movers-message movers-error">{error}</p>
-
   return (
-    <>
-      <div className="movers-filter">
-        <label>
-          최소 거래대금{" "}
-          <select value={minTradePrice} onChange={(e) => setMinTradePrice(Number(e.target.value))}>
+    <div className="movers-wrap">
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">원화(KRW) 마켓</p>
+          <h1 className="page-title">오늘의 시장</h1>
+          <div className="page-meta">
+            <span>전일 대비</span>
+            <span className="live">5초마다 갱신</span>
+          </div>
+        </div>
+
+        <div className="movers-filter">
+          <label htmlFor="min-trade" className="text-sub">
+            최소 거래대금
+          </label>
+          <select
+            id="min-trade"
+            className="select-box num"
+            value={minTradePrice}
+            onChange={(e) => setMinTradePrice(Number(e.target.value))}
+          >
             {MIN_TRADE_OPTIONS.map((v) => (
               <option key={v} value={v}>
-                {v === 0 ? "전체" : `${formatTradePrice(v)}+`}
+                {v === 0 ? "전체" : `${formatTradePrice(v)} 이상`}
               </option>
             ))}
           </select>
-        </label>
-        <span className="movers-count">대상 {sorted.length}개</span>
-      </div>
+          {!loading && !error && (
+            <span className="text-sub">
+              대상 <b className="num">{sorted.length}</b>개
+            </span>
+          )}
+        </div>
+      </section>
 
-      {sorted.length === 0 ? (
-        <p className="movers-message">조건에 맞는 코인이 없습니다. 최소 거래대금을 낮춰 보세요.</p>
+      <UnitGuide />
+
+      {error ? (
+        <div className="card state" role="alert">
+          <div className="state-icon is-error">
+            <Icon name="alert" size={22} />
+          </div>
+          <h2 className="title-sm">시세를 불러오지 못했어요</h2>
+          <p>{error}</p>
+        </div>
       ) : (
-        <div className={`movers ${compact ? "is-compact" : ""}`}>
-          <MoverCard title="등락률 상위" coins={top} compact={compact} />
-          <MoverCard title="등락률 하위" coins={bottom} compact={compact} />
+        <div className="movers">
+          <MoverCard title="등락률 상위" coins={top} compact={compact} loading={loading} />
+          <MoverCard title="등락률 하위" coins={bottom} compact={compact} loading={loading} />
         </div>
       )}
-    </>
+    </div>
   )
 }
 
+type MoverCardProps = { title: string; coins: Coin[]; compact: boolean; loading: boolean }
+
 // 카드 하나 (상위 / 하위). 같은 모양이 두 번 나오므로 작은 컴포넌트로 분리
-function MoverCard({ title, coins, compact }: { title: string; coins: Coin[]; compact: boolean }) {
+function MoverCard({ title, coins, compact, loading }: MoverCardProps) {
   return (
-    <section className="movers-card">
-      <h2 className="movers-title">
-        {title} {COUNT}
-      </h2>
-      <ol className="movers-list">
-        {coins.map((c, i) => (
-          <li key={c.market}>
-            <Link to={`/coin/${c.market}`} className="movers-item">
-              {!compact && <span className="movers-rank">{i + 1}</span>}
+    <section className="card">
+      <div className="card-head">
+        <h2 className="title-md">
+          {title} {COUNT}
+        </h2>
+        <span className="text-sub">전일 대비</span>
+      </div>
 
-              <span className="movers-name">
-                {c.koreanName}
-                {!compact && <small className="movers-code">{c.market.replace("KRW-", "")}</small>}
-              </span>
+      {loading ? (
+        // 불러오는 중: 회색 상자 3줄
+        <div className="movers-list" aria-busy="true" aria-label="불러오는 중">
+          {[60, 45, 52].map((w) => (
+            <div key={w} className="movers-sk">
+              <span className="sk" style={{ width: `${w}%` }} />
+              <span className="sk" style={{ width: 64 }} />
+            </div>
+          ))}
+        </div>
+      ) : coins.length === 0 ? (
+        <div className="state">
+          <div className="state-icon">
+            <Icon name="filter" size={22} />
+          </div>
+          <h3 className="title-sm">조건에 맞는 코인이 없어요</h3>
+          <p>최소 거래대금을 낮추면 더 많은 코인이 표시됩니다.</p>
+        </div>
+      ) : (
+        <ol className={`movers-list ${compact ? "is-compact" : ""}`}>
+          {coins.map((c, i) => (
+            <li key={c.market}>
+              <Link to={`/coin/${c.market}`} className="movers-item">
+                <span className="movers-rank num">{i + 1}</span>
 
-              {!compact && <span className={`movers-price ${c.change}`}>
-                  <Amount>{formatPrice(c.price)}</Amount>
-                </span>}
-
-              <span className={`movers-rate ${c.change}`}>
-                {changeMark(c.change)} {formatRate(c.changeRate)}
-                {!compact && (
-                  <small>
-                    <Amount>{formatChangePrice(c.changePrice)}</Amount>
-                  </small>
-                )}
-              </span>
-
-              {!compact && (
-                <span className="movers-trade">
-                  <Amount>{formatTradePrice(c.tradePrice24h)}</Amount>
-                  <small>거래대금</small>
+                <span className="movers-name">
+                  {c.koreanName}
+                  {!compact && <small className="movers-code num">{c.market.replace("KRW-", "")}</small>}
                 </span>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ol>
+
+                {!compact && (
+                  <span className={`movers-price num ${c.change}`}>
+                    <Amount>{formatPrice(c.price)}</Amount>
+                  </span>
+                )}
+
+                <span className="movers-rate">
+                  <span className={`pill num ${c.change}`}>
+                    {changeMark(c.change)} {formatRate(c.changeRate)}
+                  </span>
+                  {!compact && (
+                    <small className={`num ${c.change}`}>
+                      <Amount>{formatChangePrice(c.changePrice)}</Amount>
+                    </small>
+                  )}
+                </span>
+
+                {!compact && (
+                  <span className="movers-trade num">
+                    <Amount>{formatTradePrice(c.tradePrice24h)}</Amount>
+                    <small>거래대금</small>
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

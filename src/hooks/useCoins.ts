@@ -27,7 +27,10 @@ export function useCoins() {
         if (controller.signal.aborted) return // 페이지를 떠나서 취소된 경우는 오류 아님
         setError("시세 정보를 불러오지 못했습니다. 서버가 켜져 있는지 확인해 주세요.")
       } finally {
-        setLoading(false)
+        // 취소된 요청은 "불러오기 끝"이 아님 → 그대로 두어야 다음 요청이 올 때까지 로딩 화면 유지
+        // (개발 모드 StrictMode 는 effect 를 두 번 실행하며 첫 요청을 취소함. 이걸 끝으로 치면
+        //  시세가 오기 전에 "검색 결과 없음"이 잠깐 보였음)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 

@@ -1,89 +1,81 @@
 /* AI 상담 페이지 틀 (경고 상자 + 왼쪽 대화 목록) — MUI 사용 없음, 전부 CSS
-   대화창 자체는 components/ChatPanel.css. 색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   대화창 자체는 components/ChatPanel.css
+   폭 틀은 RootLayout.css 의 .page, 경고 상자·카드·버튼은 App.css 공통 부품 */
 
+/* 다른 화면보다 구역 사이를 좁게 (경고 상자와 대화 영역이 붙어 보이게) */
 .ai-page {
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--page-padding);
+  gap: var(--space-4);
 }
 
-/* 맨 위 경고 (설계 결정 8번: AI 상담 화면 전체에 상시 표시) */
-.ai-notice {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-warning-border);
-  border-radius: var(--radius);
-  background: var(--color-warning-bg);
-  color: var(--color-warning-text);
-  font-size: var(--font-size-md);
-}
-
-.ai-notice p {
-  margin: 0;
-}
-
-.ai-notice p + p {
-  margin-top: 2px;
-}
-
-/* 왼쪽 목록 240px + 오른쪽 대화창 */
+/* 왼쪽 목록 296px + 오른쪽 대화창 */
 .ai-layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 16px;
+  grid-template-columns: 296px minmax(0, 1fr);
+  gap: var(--space-4);
   align-items: start;
 }
 
-/* 좁은 화면: 목록을 위로, 대화창을 아래로 */
-@media (max-width: 720px) {
+/* 태블릿 이하: 목록을 위로, 대화창을 아래로 (서랍 없이 쌓기) */
+@media (max-width: 960px) {
   .ai-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .ai-side {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .ai-side-top {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.ai-new-btn {
-  display: block;
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-}
-
-.ai-new-btn:hover {
-  background: var(--color-primary-hover);
-}
-
-.ai-usage {
+/* 오늘 질문 횟수 + 사용량 막대 */
+.ai-usage-text {
+  display: flex;
+  justify-content: space-between;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  text-align: center;
+  font-size: var(--font-size-xs);
 }
 
-.ai-usage.is-full {
+.ai-usage-text b {
+  color: var(--color-text);
+}
+
+.ai-usage.is-full .ai-usage-text,
+.ai-usage.is-full .ai-usage-text b {
   color: var(--color-error);
 }
 
+.ai-usage-bar {
+  height: 4px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+}
+
+.ai-usage-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.ai-usage.is-full .ai-usage-bar i {
+  background: var(--color-error);
+}
+
 .ai-side-msg {
-  margin: 8px 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .ai-error {
@@ -94,13 +86,17 @@
   max-height: 60vh; /* 대화가 많으면 목록만 스크롤 */
   overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: var(--space-2);
   list-style: none;
+}
+
+.ai-conv-list:empty {
+  display: none;
 }
 
 .ai-conv-item {
   display: block;
-  padding: 8px;
+  padding: var(--space-3);
   border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
@@ -118,8 +114,9 @@
 .ai-conv-title {
   display: block;
   overflow: hidden;
-  font-size: var(--font-size-base);
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
   text-overflow: ellipsis; /* 긴 제목은 … 으로 줄임 */
   white-space: nowrap;
 }
@@ -127,6 +124,6 @@
 .ai-conv-meta {
   display: block;
   margin-top: 2px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
 }

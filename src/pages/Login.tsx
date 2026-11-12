@@ -10,6 +10,7 @@ import { useState, type FormEvent } from "react"
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { Tab, Tabs } from "@mui/material" // MUI
 import { useAuth } from "../hooks/useAuth"
+import Icon from "../components/Icon"
 import "./Login.css"
 
 type TabValue = "login" | "signup"
@@ -41,8 +42,9 @@ function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <h1 className="login-title">{tab === "login" ? "로그인" : "회원가입"}</h1>
+      <div className="card login-card">
+        {/* 제목은 탭이 대신 보여 주므로 화면 낭독기용으로만 */}
+        <h1 className="sr-only">{tab === "login" ? "로그인" : "회원가입"}</h1>
 
         {/* MUI Tabs: 선택된 탭 표시·키보드 이동(←→)·화면 낭독기 지원을 MUI가 처리 */}
         <Tabs value={tab} onChange={(_e, v: TabValue) => changeTab(v)} variant="fullWidth" className="login-tabs">
@@ -97,11 +99,24 @@ function LoginForm({ from, initialEmail, joined }: { from: string; initialEmail:
 
   return (
     <form id="panel-login" role="tabpanel" aria-labelledby="tab-login" className="login-form" onSubmit={handleSubmit} noValidate>
-      {joined && !message && <p className="login-notice">회원가입이 완료되었습니다. 로그인해 주세요.</p>}
+      {joined && !message && (
+        <p className="note is-ok" role="status">
+          <Icon name="check" />
+          <span>
+            <b>회원가입이 완료되었어요.</b> 방금 만든 아이디를 채워 두었으니 비밀번호만 입력해 주세요.
+          </span>
+        </p>
+      )}
 
       <label className="login-field">
         아이디(이메일)
-        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input
+          type="email"
+          autoComplete="email"
+          className={initialEmail && email === initialEmail ? "is-filled" : undefined}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
       </label>
       <label className="login-field">
         비밀번호
@@ -113,9 +128,14 @@ function LoginForm({ from, initialEmail, joined }: { from: string; initialEmail:
         />
       </label>
 
-      {message && <p className="login-message">{message}</p>}
+      {message && (
+        <p className="note is-error" role="alert">
+          <Icon name="alert" />
+          <span>{message}</span>
+        </p>
+      )}
 
-      <button type="submit" className="login-submit" disabled={sending}>
+      <button type="submit" className="btn is-primary is-full" disabled={sending}>
         {sending ? "로그인 중…" : "로그인"}
       </button>
     </form>
@@ -180,9 +200,14 @@ function SignupForm({ onDone }: { onDone: (email: string) => void }) {
         />
       </label>
 
-      {message && <p className="login-message">{message}</p>}
+      {message && (
+        <p className="note is-error" role="alert">
+          <Icon name="alert" />
+          <span>{message}</span>
+        </p>
+      )}
 
-      <button type="submit" className="login-submit" disabled={sending}>
+      <button type="submit" className="btn is-primary is-full" disabled={sending}>
         {sending ? "가입 중…" : "회원가입"}
       </button>
     </form>

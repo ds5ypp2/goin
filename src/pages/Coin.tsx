@@ -13,26 +13,24 @@ import { useCoins } from "../hooks/useCoins"
 import { useAuth } from "../hooks/useAuth"
 import { useFavorites } from "../hooks/useFavorites"
 import type { Coin as CoinData } from "../types/coin"
-import {
-  changeMark,
-  formatChangePrice,
-  formatPrice,
-  formatRate,
-  formatTradePrice,
-} from "../utils/format"
+import { changeMark, formatChangePrice, formatPrice, formatRate, formatTradePrice } from "../utils/format"
 import Amount from "../components/Amount"
 import UnitGuide from "../components/UnitGuide"
+import Icon from "../components/Icon"
 import "./Coin.css"
 
 type SortKey = "name" | "price" | "changeRate" | "tradePrice24h"
 
-// 표 제목 목록: 정렬 기준과 화면 글자를 짝지어 둠 (단위는 각 금액 옆에 <Amount>로 표시)
+// 표 제목 목록: 정렬 기준과 화면 글자를 짝지어 둠
 const COLUMNS: { key: SortKey; label: string }[] = [
-  { key: "name", label: "코인명" },
+  { key: "name", label: "코인" },
   { key: "price", label: "현재가" },
-  { key: "changeRate", label: "전일대비" },
-  { key: "tradePrice24h", label: "거래대금(24H)" },
+  { key: "changeRate", label: "전일 대비" },
+  { key: "tradePrice24h", label: "거래대금(24h)" },
 ]
+
+// 불러오는 중 회색 상자의 폭 (줄마다 조금씩 다르게 해서 자연스럽게)
+const SKELETON_WIDTHS = ["38%", "52%", "30%", "46%", "34%", "58%", "42%", "36%"]
 
 function Coin() {
   const { coins, loading, error } = useCoins()
@@ -87,107 +85,183 @@ function Coin() {
     toggleFavorite(market)
   }
 
-  // 결과가 없을 때 안내 문구 (상황별)
-  const emptyMessage = showOnlyFavorites
-    ? favoriteMarkets.length === 0
-      ? "선호 코인이 없습니다. 목록의 ☆를 눌러 추가해 보세요."
-      : `"${search}"에 해당하는 선호 코인이 없습니다.`
-    : `"${search}"에 해당하는 코인이 없습니다.`
+  const listTitle = showOnlyFavorites ? "선호 코인" : "전체 코인"
+  const countText = loading ? "불러오는 중" : error ? "—" : `${visibleCoins.length}개`
+
+  // 결과가 없을 때 안내 (상황별)
+  const noFavorites = showOnlyFavorites && favoriteMarkets.length === 0
+  const emptyTitle = noFavorites
+    ? "아직 선호 코인이 없어요"
+    : `‘${search}’에 해당하는 ${showOnlyFavorites ? "선호 " : ""}코인이 없어요`
+  const emptyText = noFavorites
+    ? "목록의 ☆를 눌러 선호 코인을 추가해 보세요."
+    : "코인 이름이나 심볼(예: BTC)의 철자를 확인해 주세요."
 
   return (
-    <section className="coin-page">
-      <div className="coin-toolbar">
-        <h1 className="coin-title">코인 목록</h1>
+    <div className="page coin-page">
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">원화(KRW) 마켓</p>
+          <h1 className="page-title">코인 목록</h1>
+          <div className="page-meta">
+            <span>표 제목을 누르면 정렬</span>
+            <span className="live">5초마다 갱신</span>
+          </div>
+        </div>
+
         <div className="coin-controls">
+          <label className={`coin-search ${search ? "has-value" : ""}`}>
+            <Icon name="search" size={16} />
+            <span className="sr-only">코인 검색</span>
+            <input
+              type="search"
+              placeholder="코인명 또는 심볼 검색"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
           {user && (
-            <label className="coin-only-fav">
+            <label className={`coin-only-fav ${onlyFavorites ? "is-on" : ""}`}>
               <input type="checkbox" checked={onlyFavorites} onChange={(e) => setOnlyFavorites(e.target.checked)} />
-              ★ 선호만 보기 ({favoriteMarkets.length})
+              <span className="coin-only-fav-star">
+                <Icon name="star-filled" size={14} />
+              </span>
+              선호만 보기 <span className="num">({favoriteMarkets.length})</span>
             </label>
           )}
-          <input
-            className="coin-search"
-            type="search"
-            placeholder="코인명 / 심볼 검색 (예: 비트코인, BTC)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
         </div>
-      </div>
+      </section>
 
       <UnitGuide />
 
-      {error && <p className="coin-message coin-error">{error}</p>}
-      {loading && <p className="coin-message">불러오는 중…</p>}
+      <section className="card">
+        <div className="card-head">
+          <h2 className="title-md">{listTitle}</h2>
+          <span className="text-sub num">{countText}</span>
+        </div>
 
-      {!loading && !error && visibleCoins.length > 0 && (
-        <table className="coin-table">
-          <thead>
-            <tr>
-              {/* 선호 열: 정렬 없음. 글자는 화면 낭독기용 */}
-              <th className="coin-fav-col">
-                <span className="coin-fav-head" aria-label="선호">
-                  ★
+        {loading && (
+          // 불러오는 중: 표 줄 모양 회색 상자
+          <div aria-busy="true" aria-label="코인 목록을 불러오는 중">
+            {SKELETON_WIDTHS.map((w, i) => (
+              <div key={i} className="coin-sk-row">
+                <span>
+                  <span className="sk" style={{ width: w }} />
+                  <span className="sk is-small" style={{ width: 64 }} />
                 </span>
-              </th>
-              {COLUMNS.map((col) => (
-                <th key={col.key}>
-                  <button type="button" className="coin-sort" onClick={() => handleSort(col.key)}>
-                    {col.label}
-                    {/* 현재 정렬 기준인 제목에만 방향 표시 */}
-                    {sortKey === col.key && <span className="coin-sort-mark">{sortDesc ? "▼" : "▲"}</span>}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visibleCoins.map((c) => {
-              const fav = isFavorite(c.market)
-              return (
-                <tr key={c.market} className="coin-row" onClick={() => navigate(`/coin/${c.market}`)}>
-                  <td className="coin-fav-col">
-                    {/* MUI Tooltip: 마우스를 올리면 설명 말풍선 (상단 바 전원 아이콘과 같은 모양) */}
-                    <Tooltip title={user ? (fav ? "선호 코인에서 빼기" : "선호 코인에 추가") : "로그인 후 사용할 수 있습니다"}>
+                <span className="sk" />
+                <span className="sk" />
+              </div>
+            ))}
+            <p className="text-fine coin-sk-note">업비트에서 시세를 불러오고 있어요.</p>
+          </div>
+        )}
+
+        {error && (
+          <div className="state" role="alert">
+            <div className="state-icon is-error">
+              <Icon name="alert" size={22} />
+            </div>
+            <h3 className="title-sm">시세를 불러오지 못했어요</h3>
+            <p>{error}</p>
+            <button type="button" className="btn is-primary is-small" onClick={() => window.location.reload()}>
+              다시 시도
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && visibleCoins.length > 0 && (
+          <div className="coin-table-wrap">
+            <table className="coin-table">
+              <thead>
+                <tr>
+                  {/* 선호 열: 정렬 없음 */}
+                  <th className="coin-fav-col">선호</th>
+                  {COLUMNS.map((col) => (
+                    <th
+                      key={col.key}
+                      className={col.key === "tradePrice24h" ? "coin-hide-m" : undefined}
+                      aria-sort={sortKey === col.key ? (sortDesc ? "descending" : "ascending") : undefined}
+                    >
                       <button
                         type="button"
-                        className={`coin-star ${fav ? "is-on" : ""}`}
-                        aria-pressed={fav}
-                        aria-label={`${c.koreanName} ${fav ? "선호 코인에서 빼기" : "선호 코인에 추가"}`}
-                        onClick={(e) => handleStar(e, c.market)}
+                        className={`coin-sort ${sortKey === col.key ? "is-on" : ""}`}
+                        onClick={() => handleSort(col.key)}
                       >
-                        {fav ? "★" : "☆"}
+                        {col.label}
+                        {/* 현재 정렬 기준인 제목에만 방향 표시 */}
+                        {sortKey === col.key && <span aria-hidden="true">{sortDesc ? "▼" : "▲"}</span>}
                       </button>
-                    </Tooltip>
-                  </td>
-                  <td>
-                    <div className="coin-name">{c.koreanName}</div>
-                    <div className="coin-code">{c.market.replace("KRW-", "")}/KRW</div>
-                  </td>
-                  {/* change 값(RISE/FALL/EVEN)을 클래스명으로 써서 색을 바꿈 */}
-                  <td className={`coin-num ${c.change}`}>
-                    <Amount>{formatPrice(c.price)}</Amount>
-                  </td>
-                  <td className={`coin-num ${c.change}`}>
-                    <div>
-                      {changeMark(c.change)} {formatRate(c.changeRate)}
-                    </div>
-                    <div className="coin-sub">
-                      <Amount>{formatChangePrice(c.changePrice)}</Amount>
-                    </div>
-                  </td>
-                  <td className="coin-num">
-                    <Amount>{formatTradePrice(c.tradePrice24h)}</Amount>
-                  </td>
+                    </th>
+                  ))}
                 </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      )}
+              </thead>
+              <tbody>
+                {visibleCoins.map((c) => {
+                  const fav = isFavorite(c.market)
+                  return (
+                    <tr key={c.market} className="coin-row" onClick={() => navigate(`/coin/${c.market}`)}>
+                      <td className="coin-fav-col">
+                        {/* MUI Tooltip: 마우스를 올리면 설명 말풍선 (상단 바 전원 아이콘과 같은 모양) */}
+                        <Tooltip
+                          title={user ? (fav ? "선호 코인에서 빼기" : "선호 코인에 추가") : "로그인 후 사용할 수 있습니다"}
+                        >
+                          <button
+                            type="button"
+                            className={`coin-star ${fav ? "is-on" : ""}`}
+                            aria-pressed={fav}
+                            aria-label={`${c.koreanName} ${fav ? "선호 코인에서 빼기" : "선호 코인에 추가"}`}
+                            onClick={(e) => handleStar(e, c.market)}
+                          >
+                            <Icon name={fav ? "star-filled" : "star"} />
+                          </button>
+                        </Tooltip>
+                      </td>
+                      <td className="coin-name-col">
+                        <div className="coin-name">{c.koreanName}</div>
+                        <div className="coin-code num">{c.market}</div>
+                      </td>
+                      {/* change 값(RISE/FALL/EVEN)을 클래스명으로 써서 색을 바꿈 */}
+                      <td className={`coin-num num ${c.change}`}>
+                        <Amount>{formatPrice(c.price)}</Amount>
+                      </td>
+                      <td className="coin-num">
+                        <div className="coin-change">
+                          <span className={`pill num ${c.change}`}>
+                            {changeMark(c.change)} {formatRate(c.changeRate)}
+                          </span>
+                          <span className={`coin-sub num ${c.change}`}>
+                            <Amount>{formatChangePrice(c.changePrice)}</Amount>
+                          </span>
+                        </div>
+                      </td>
+                      <td className="coin-num num coin-hide-m">
+                        <Amount>{formatTradePrice(c.tradePrice24h)}</Amount>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {!loading && !error && visibleCoins.length === 0 && <p className="coin-message">{emptyMessage}</p>}
-    </section>
+        {!loading && !error && visibleCoins.length === 0 && (
+          <div className="state">
+            <div className="state-icon">
+              <Icon name={noFavorites ? "star" : "search"} size={22} />
+            </div>
+            <h3 className="title-sm">{emptyTitle}</h3>
+            <p>{emptyText}</p>
+            {search && (
+              <button type="button" className="btn is-secondary is-small" onClick={() => setSearch("")}>
+                검색어 지우기
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 

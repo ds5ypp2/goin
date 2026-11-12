@@ -21,14 +21,35 @@ function MarketSummary() {
     return () => controller.abort()
   }, [])
 
-  if (error) return <p className="summary-box summary-muted">{error}</p>
-  if (!summary) return <p className="summary-box summary-muted">불러오는 중…</p>
-
   return (
-    <div className="summary-box">
-      <p className="summary-text">{summary.content}</p>
-      <p className="summary-date">{summary.date} 기준 · 하루 1번 작성 · 투자 권유가 아닙니다</p>
-    </div>
+    <section>
+      <div className="section-head">
+        <h2 className="title-md">AI 금일 시장요약</h2>
+        <span className="tag">{summary ? "AI 작성" : error ? "오류" : "불러오는 중"}</span>
+      </div>
+
+      <div className="card summary-box" aria-busy={!summary && !error}>
+        {error ? (
+          <p className="summary-error">{error}</p>
+        ) : !summary ? (
+          // 불러오는 중: 글 줄 모양 회색 상자
+          <>
+            <span className="sk" style={{ width: "92%" }} />
+            <span className="sk" style={{ width: "100%" }} />
+            <span className="sk" style={{ width: "84%" }} />
+            <span className="sk" style={{ width: "40%" }} />
+            <p className="text-fine">오늘의 요약을 준비하고 있어요.</p>
+          </>
+        ) : (
+          <>
+            <p className="summary-text">{summary.content}</p>
+            <p className="text-fine">
+              <span className="num">{summary.date}</span> 기준 · 하루 1회 작성 · 투자 권유가 아닙니다
+            </p>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
 

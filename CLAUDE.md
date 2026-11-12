@@ -164,19 +164,20 @@ AI 상담
 ```
 src/
 ├─ main.tsx              # StrictMode + ThemeProvider(MUI) + AuthProvider + FavoritesProvider + BrowserRouter, tokens.css → App.css 순서로 import
-├─ App.css               # 전체 공통 스타일 (body 여백·글꼴)
+├─ App.css               # 전체 공통 스타일 (body·포커스·.num 숫자 글꼴) + ★ 공통 부품: .page-head·.eyebrow·.page-title·.page-meta·.live / .card·.card-head·.card-foot / .pill(RISE·FALL·EVEN) / .state·.state-icon / .sk(로딩) / .btn(is-primary·is-secondary·is-danger·is-ghost·is-small·is-full) / .note(is-ok·is-warning·is-error) / .tag·.link-more·.text-sub·.text-fine·.title-md·.title-sm·.select-box·.sr-only
 ├─ App.tsx               # 라우트 정의만 담당
 ├─ styles/               # ★ 디자인 값 모음 (디자인 가이드 적용 시 여기만 수정)
-│  ├─ tokens.css         # CSS 변수: 색·글꼴·글자 크기(--font-size-* 13단계)·모서리·페이지 폭 + MUI 전용 변수(--mui-*) + 다크 모드 색 묶음([data-theme="dark"])
+│  ├─ tokens.css         # CSS 변수 (리디자인 확정값): 글꼴(IBM Plex Sans KR / Mono)·글자 크기 8단계(+hero)·굵기·줄 간격·여백 --space-*·모서리 4종·폭·색·그림자 + MUI 전용(--mui-*) + 다크 모드 색 묶음([data-theme="dark"]). 모바일(640px) 상단 바·여백 값도 여기
 │  └─ muiTheme.ts        # MUI 테마: Tooltip·Tabs 스타일을 tokens.css 변수로 덮어씀
 ├─ layouts/
-│  └─ RootLayout.tsx     # <Header /> + <main><Outlet /></main> + <Footer /> (+ RootLayout.css: 푸터를 화면 맨 아래로)
+│  └─ RootLayout.tsx     # <Header /> + <main><Outlet /></main> + <Footer /> (+ RootLayout.css: 푸터를 화면 맨 아래로 + 페이지 폭 틀 .page / .page.narrow)
 ├─ components/
 │  ├─ Header.tsx         # 상단 바 (NavLink로 현재 메뉴 강조, 로그인 시 닉네임 + 전원 아이콘 on/off — MUI는 아이콘·Tooltip만)
 │  ├─ Header.css         # 상단 바 스타일
 │  ├─ Footer.tsx         # 하단 바: 투자 책임 고지·시세 출처 (+ Footer.css)
 │  ├─ Amount.tsx         # 금액 표시 + 단위. KRW 표시 여부는 format.ts 의 SHOW_PRICE_UNIT(현재 false), 코인 심볼 단위는 항상 표시 (+ Amount.css)
-│  ├─ UnitGuide.tsx      # 단위·뜻 안내 한 줄 (가격 KRW, 현재가=1개 가격, 전일대비, 거래대금=24H 총액 K/M/B/T) (+ UnitGuide.css)
+│  ├─ Icon.tsx           # 선 아이콘 모음 (리디자인 캔버스와 같은 SVG): search·star·star-filled·alert·arrow-*·filter·chat·plus·clock·check. 색 = 글자색
+│  ├─ UnitGuide.tsx      # 단위·뜻 안내 둥근 칩 (가격 KRW, 현재가=1개 가격, 전일대비, 거래대금=24H 총액 K/M/B/T) (+ UnitGuide.css)
 │  ├─ FavoriteCoins.tsx  # 메인 "선호 코인" 구역: 이름·현재가·등락률, 최대 6개(HOME_LIMIT) + 전체 보기 링크, 없으면 안내 (+ FavoriteCoins.css)
 │  ├─ TopMovers.tsx      # 등락률 상·하위 3개 카드, compact props 로 자세히/간단히 (+ TopMovers.css)
 │  ├─ MarketSummary.tsx  # 메인 "AI 금일 시장요약" 구역: GET /api/ai/summary (+ MarketSummary.css)
@@ -232,6 +233,8 @@ server/                   # 백엔드 (별도 package.json)
 
 design/                   # 디자인 넘기기 (Figma 연동)
 ├─ README.md             # ★ 디자인 단계 안내: 흐름, 코드 규칙, 화면·상태 목록, 토큰 표, 아직 변수가 아닌 것, 고칠 것, 미정 사항, Figma 파일 주소(6-1)
+├─ REDESIGN_FEEDBACK.md  # 리디자인 캔버스 검토 메모 (코드 반영 전 수정 요청 1~6번)
+├─ REDESIGN_TOKENS.md    # 리디자인 토큰 표 (tokens.css 이름 | 밝게 | 어둡게 | 쓰는 곳) + 피드백 답변
 └─ export/               # 화면 캡처 도구 + Figma 에 올린 HTML
    ├─ capture.mjs        # 실제 앱을 화면 없는 Edge 로 열어 화면 56장 캡처 → HTML 3개 (회원 데이터는 가짜 응답)
    ├─ shot.mjs           # 묶은 HTML 의 특정 화면을 PNG 로 확인
@@ -475,7 +478,7 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 5. ✅ 메인 (상·하위 3개 `compact` 전환, `useCoins` 재사용) — 선호 코인·AI 요약은 자리만
 6. ✅ 로그인(탭: 로그인/회원가입) + 선호 코인 — 임시 JSON 저장(b안)으로 개발 후 ✅ goin DB로 전환·실제 테스트 완료. 최소 거래대금 회원별 저장 포함
 7. 🔶 AI 상담 + 시장요약 — **가짜 AI로 화면·저장·횟수 제한 완료**, 진짜 AI(OpenAI) 연결은 결제 수단·키 준비 후 (`server/src/ai.ts`만 교체)
-8. 🔶 디자인 넘기기 (✅ HTML 추출 → ✅ Figma 업로드 → ⬜ 가이드 보드 → ⬜ tokens.css 반영) — 안내: `design/README.md`
+8. ✅ 디자인 넘기기 (✅ HTML 추출 → ✅ Figma 업로드 → ✅ 가이드(리디자인 캔버스 + 토큰 표) → ✅ 코드 반영, 2026-11-12) — 안내: `design/README.md`, 값: `design/REDESIGN_TOKENS.md`
 
 ## 작업 기록
 
@@ -680,6 +683,36 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 - **다음에 할 일**: 토큰 초안(글자 크기 단계·여백·모서리·굵기·글꼴·색) 사용자 확정 → 확정값으로 Figma 가이드 보드 → `tokens.css` 반영
 - ⏸️ **대기 (사용자 결정)**: 사용자가 Figma 파일을 **다른 AI 에게 맡겨 디자인**하기로 함 → 그동안 AI 가 제안한 토큰 초안(글자 8단계·여백 4~48·모서리·Pretendard·색)은 **보류**
   - 돌아오면: 디자인된 Figma 파일(또는 새 주소)을 받아 `get_screenshot`·`get_design_context`·`get_variable_defs`로 읽기 → 값을 `tokens.css`(+ 필요 시 컴포넌트 CSS, `muiTheme.ts`) 반영 → `design/export/capture.mjs`로 다시 캡처해 비교
+
+### 디자인 (2) — 리디자인 캔버스 + 토큰 표 (2026-11-12)
+- **배경**: Figma 좌석이 View·Starter 호출 한도 초과라 Figma 에 직접 쓸 수 없음 → 리디자인을 **claude.ai 디자인 캔버스**(https://claude.ai/artifact/CR7v3y2UPe4CDTTFcA2GBG, 56장, 공통 스타일 `project/goin.css`)로 작성
+- **한 일**
+  - 다른 AI 의 검토 메모 `design/REDESIGN_FEEDBACK.md`(1~6번) 반영: 변수 이름을 `tokens.css` 이름으로 통일, 글자 크기 8단계(+404 숫자), 굵기·줄 간격 3단계, 여백 `--space-*`(4px 단계), 모서리 4종, 반응형 960/640px, 404 상단 바·푸터 제거, 로그인 Tabs, 전원 아이콘 초록/빨강 복원, AI 경고 원래 문구, 새 대화 제목 문구("무엇이든 물어보세요"), 자세히/간단히 전환·추천 질문 삭제
+  - `design/REDESIGN_TOKENS.md`: 토큰 표(밝게/어둡게 값·쓰는 곳) + 이전 글자 크기 변수 → 새 변수 대응표 + 피드백 5번 답변 + 코드 반영 순서
+  - 브랜치 `design/redesign-tokens` (커밋 안 함)
+- **확인**: 캔버스 화면은 claude.ai 로그인이 필요해 AI 가 직접 렌더링 확인 못 함 → 사용자 확인 필요 (특히 390px 화면이 `@media` 로 한 열로 바뀌는지)
+- **다음에 할 일**: 사용자·검토 AI 가 토큰 표 확정 → `tokens.css`·컴포넌트 CSS·`muiTheme.ts`·`ChatPanel.tsx`(새 대화 제목) 반영 → `design/README.md` 7번 체크리스트
+
+### 디자인 (3) — 리디자인 코드 반영 (2026-11-12)
+- **사용자 확인**: 캔버스 모바일 화면이 한 열로 잘 쌓임 → "그대로 작업" (브랜치 `design/redesign-tokens`)
+- **한 일**
+  - `tokens.css`: `REDESIGN_TOKENS.md` 값 전부 반영 (청록 주요 색, 회색 바탕 + 흰 카드, IBM Plex 글꼴, 글자 8단계, 굵기·줄 간격, `--space-*`, 모서리 4종, `--shadow-card/-dialog`, 새 색 `--color-surface`·`*-subtle`). `index.html`에 Google Fonts
+  - 글자 크기 이전 이름 → 새 이름 일괄 교체 (예전 sm 12px → 새 xs 등, 이름이 겹쳐서 2단계 치환)
+  - 공통 부품을 `App.css`에 모음 (위 폴더 구조 참고) + `components/Icon.tsx`
+  - 화면별: 상단 바(가운데 폭·로고 마름모·네모 아이콘 버튼), 푸터, 단위 안내 칩, 메인(제목 줄을 TopMovers 가 그림 — 최소 거래대금 선택이 TopMovers 상태라서), 선호 코인 3열 격자, AI 요약 카드, 코인 목록(카드 안 표·검색 상자·선호만 보기 상자·로딩 상자·빈/오류 상태), 코인 상세(심볼 배지·숫자 칸 격자·**52주 위치 막대**·AI상담 카드), 로그인(카드 위 탭·안내 상자), AI 상담(사용량 막대·말풍선·점 세 개·입력 상자·이어가기/새 대화 선택 카드), 404(큰 404 + 버튼), 확인 창
+  - 반응형 기준 960 / 640 두 개로 통일 (720·480·420 삭제)
+  - 등락률 표시 "▲ +5.23%" → "▲ 5.23%" (`formatRate` 부호 제거, 항상 ▲▼ 옆에 쓰므로)
+  - AI 새 대화 제목: "새 대화" → "무엇이든 물어보세요" / "○○에 대해 물어보세요" (README 5번 1 해결)
+  - 버그 수정: `useCoins` 가 취소된 요청에도 loading=false 로 바꿔서 개발 모드에서 시세 오기 전 "검색 결과 없음"이 잠깐 보였음 → 취소면 그대로 둠
+  - `design/export/capture.mjs` 대기 조건을 새 클래스 이름으로 갱신 (다시 캡처 가능)
+- **캔버스와 다르게 둔 것 (의도)**
+  - AI 경고 문구: 코드에 원래 있던 "(회원당 최근 대화 20개까지 보관)"을 유지. 피드백 5-3 에서 "코드에 20개 규칙이 없다"고 한 것은 검토 AI 의 착오였음
+  - 코인 목록 ☆ 열: 캔버스는 로그아웃 때 없음 → 코드는 기존대로 항상 표시 (누르면 로그인으로 안내). 바꾸려면 사용자에게 확인
+  - 최소 거래대금: 브라우저 기본 select 유지 (README 결정), 모양만 맞춤
+  - 회원가입 오류: 캔버스는 칸마다 오류 문구 → 코드는 기존대로 한 번에 하나(안내 상자). 칸별 표시는 기능 변경이라 보류
+- **확인**: `npm run build`·`npm run lint` 통과, 색 코드 직접 사용 0건, 정의 안 된 변수 0건. 캡처 도구로 56장 다시 찍어 PC 밝게/어둡게 확인 + 실제 앱을 390px·768px 로 열어 모바일·태블릿 확인(가로 넘침 없음)
+  - 참고: 캡처 도구는 `@media`→`@container` 로 바꾸므로 `tokens.css`의 모바일 변수(상단 바 56px 등)는 캡처 HTML 에서 적용 안 됨. 실제 앱은 정상
+- **다음에 할 일**: 사용자 화면 확인 → 커밋 여부 결정. 남은 디자인 항목: 로고·파비콘, 페이지별 탭 제목 (`design/README.md` 5번 7·8)
 
 ## 알려진 문제 / TODO
 

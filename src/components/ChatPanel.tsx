@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useNavigate } from "react-router-dom"
 import { api, ApiError } from "../utils/api"
 import ConfirmDialog from "./ConfirmDialog"
+import Icon from "./Icon"
 import type { ChatMessage, Conversation } from "../types/ai"
 import type { CoinDetail } from "../types/coin"
 import "./ChatPanel.css"
@@ -156,40 +157,59 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
 
   if (loadError) {
     return (
-      <section className="chat">
-        <p className="chat-center">{loadError}</p>
-        <p className="chat-center">
-          <Link to="/ai">새 대화 시작하기</Link>
-        </p>
+      <section className="card chat">
+        <div className="state chat-fill" role="alert">
+          <div className="state-icon is-error">
+            <Icon name="alert" size={22} />
+          </div>
+          <p>{loadError}</p>
+          <Link to="/ai" className="btn is-secondary is-small">
+            새 대화 시작하기
+          </Link>
+        </div>
       </section>
     )
   }
   if (conversationId && !loaded) {
     return (
-      <section className="chat">
-        <p className="chat-center">불러오는 중…</p>
+      <section className="card chat" aria-busy="true" aria-label="대화를 불러오는 중">
+        <div className="chat-head">
+          <span className="sk" style={{ width: 200, height: 18 }} />
+        </div>
+        <div className="chat-body">
+          <span className="sk chat-sk is-user" />
+          <span className="sk chat-sk" />
+          <span className="sk chat-sk is-user" />
+        </div>
       </section>
     )
   }
 
   if (showChoice) {
+    const name = coinName ?? market
     return (
-      <section className="chat">
-        <div className="chat-choice">
-          <p className="chat-choice-title">{coinName ?? market} 대화가 이미 있어요</p>
-          <button type="button" className="chat-btn is-primary" onClick={() => setStartNew(true)}>
-            새 대화로 시작
-          </button>
-          <p className="chat-choice-sub">또는 기존 대화 이어가기</p>
-          <ul className="chat-choice-list">
-            {existing.map((c) => (
-              <li key={c.id}>
-                <Link to={`/ai/${c.id}`}>
-                  {c.title} <span>· {c.updatedAt.slice(5, 16)}</span>
+      <section className="card chat">
+        <div className="chat-body is-center">
+          <div className="chat-choice">
+            <div>
+              <h2 className="title-sm">{name} 대화가 이미 있어요</h2>
+              <p className="text-sub">이어서 물어보거나, 새 대화로 시작할 수 있어요.</p>
+            </div>
+            <div className="chat-choice-grid">
+              {existing.map((c) => (
+                <Link key={c.id} to={`/ai/${c.id}`} className="chat-option">
+                  <b>이어가기</b>
+                  <span className="num">
+                    ‘{c.title}’ · {c.updatedAt.slice(5, 16)}
+                  </span>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              ))}
+              <button type="button" className="chat-option" onClick={() => setStartNew(true)}>
+                <b>새 대화로 시작</b>
+                <span>입력창에 ‘{name}에 대하여’가 채워져요</span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     )
@@ -197,46 +217,60 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
 
   const conversation = loaded?.conversation
   const messages = loaded?.messages ?? []
+  const chatMarket = conversation?.market ?? market
 
   return (
-    <section className="chat">
+    <section className="card chat" aria-label="대화">
       <header className="chat-head">
         {editingTitle !== null ? (
           <form className="chat-title-form" onSubmit={saveTitle}>
             <input
+              className="chat-title-input"
               value={editingTitle}
               onChange={(e) => setEditingTitle(e.target.value)}
               maxLength={50}
               aria-label="대화 제목"
               autoFocus
             />
-            <button type="submit" className="chat-btn is-primary">
+            <button type="submit" className="btn is-primary is-small">
               저장
             </button>
-            <button type="button" className="chat-btn" onClick={() => setEditingTitle(null)}>
+            <button type="button" className="btn is-ghost is-small" onClick={() => setEditingTitle(null)}>
               취소
             </button>
           </form>
         ) : (
           <>
+            {/* 새 대화일 때는 "새 대화" 대신 안내 문구를 제목 자리에 (왼쪽 "＋ 새 대화" 버튼과 헷갈리지 않게) */}
             <h1 className="chat-title">
-              {conversation?.title ?? (market ? `${coinName ?? market} 새 대화` : "새 대화")}
+              {conversation?.title ?? (market ? `${coinName ?? market}에 대해 물어보세요` : "무엇이든 물어보세요")}
+              <span className="chat-mark num">{chatMarket ?? "일반 상담"}</span>
             </h1>
-            {(conversation?.market ?? market) && (
-              <Link to={`/coin/${conversation?.market ?? market}`} className="chat-coin-link">
-                {conversation?.market ?? market} 시세 보기
-              </Link>
-            )}
-            {conversation && (
-              <span className="chat-actions">
-                <button type="button" className="chat-btn" onClick={() => setEditingTitle(conversation.title)}>
-                  제목 변경
-                </button>
-                <button type="button" className="chat-btn is-danger" onClick={() => setConfirmDelete(true)}>
-                  삭제
-                </button>
-              </span>
-            )}
+            <span className="chat-actions">
+              {chatMarket && (
+                <Link to={`/coin/${chatMarket}`} className="btn is-ghost is-small">
+                  시세 보기
+                </Link>
+              )}
+              {conversation && (
+                <>
+                  <button
+                    type="button"
+                    className="btn is-secondary is-small"
+                    onClick={() => setEditingTitle(conversation.title)}
+                  >
+                    제목 변경
+                  </button>
+                  <button
+                    type="button"
+                    className="btn is-secondary is-small is-danger-text"
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    삭제
+                  </button>
+                </>
+              )}
+            </span>
           </>
         )}
       </header>
@@ -244,34 +278,42 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
       {/* 삭제 확인 창 (MUI Dialog — 브라우저 기본 confirm() 대신) */}
       <ConfirmDialog
         open={confirmDelete}
-        title="대화 삭제"
-        message={`"${conversation?.title ?? ""}" 대화를 삭제할까요? 삭제하면 되돌릴 수 없어요.`}
+        title="이 대화를 삭제할까요?"
+        message={`‘${conversation?.title ?? ""}’ 대화가 삭제되며, 삭제한 뒤에는 되돌릴 수 없어요.`}
         confirmLabel="삭제"
         danger
         onConfirm={remove}
         onClose={() => setConfirmDelete(false)}
       />
 
-      <div className="chat-body">
+      <div className={`chat-body ${messages.length === 0 && !sending ? "is-center" : ""}`}>
         {messages.length === 0 && !sending && (
-          <p className="chat-center">
-            {market
-              ? "입력창의 문장에 이어서 궁금한 점을 적고 보내 보세요."
-              : "코인에 대해 궁금한 점을 물어보세요. 예) 거래대금이 뭐예요?"}
-          </p>
+          <>
+            <div className="state-icon is-primary">
+              <Icon name="chat" size={22} />
+            </div>
+            <p className="text-sub chat-intro">
+              {market
+                ? `입력창에 ‘${coinName ?? market}에 대하여’를 채워 두었어요. 이어서 궁금한 점을 적어 주세요.`
+                : "시세 용어, 등락 이유, 코인 정보를 쉽게 풀어 드려요. 특정 코인은 코인 상세 화면의 AI상담 버튼으로 시작할 수 있어요."}
+            </p>
+          </>
         )}
         {messages.map((m) => (
-          <div key={m.id} className={`chat-msg is-${m.role}`}>
-            <p>{m.content}</p>
-          </div>
+          <p key={m.id} className={`chat-msg is-${m.role}`}>
+            {m.content}
+          </p>
         ))}
         {sending && (
           <>
-            <div className="chat-msg is-user">
-              <p>{sending}</p>
-            </div>
-            <div className="chat-msg is-assistant is-pending">
-              <p>답변을 작성하고 있어요…</p>
+            <p className="chat-msg is-user">{sending}</p>
+            <div className="chat-msg is-assistant is-pending" role="status">
+              <span className="chat-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              답변을 작성하고 있어요…
             </div>
           </>
         )}
@@ -279,23 +321,43 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
       </div>
 
       <form className="chat-input" onSubmit={send}>
-        {sendError && <p className="chat-error">{sendError}</p>}
-        {limitReached && <p className="chat-error">오늘 질문 횟수를 모두 사용했어요. 내일 다시 이용해 주세요.</p>}
-        <div className="chat-input-row">
+        {sendError && (
+          <p className="note is-error" role="alert">
+            <Icon name="alert" />
+            <span>{sendError}</span>
+          </p>
+        )}
+        {limitReached && (
+          <p className="note is-error" role="alert">
+            <Icon name="clock" />
+            <span>
+              오늘 질문 횟수를 모두 사용했어요. <b>내일</b> 다시 물어볼 수 있어요.
+            </span>
+          </p>
+        )}
+        <div className={`chat-input-box ${draft ? "has-value" : ""}`}>
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="질문을 입력하세요 (Enter 보내기, Shift+Enter 줄바꿈)"
+            placeholder={
+              limitReached ? "오늘은 더 질문할 수 없어요" : sending ? "답변이 끝나면 입력할 수 있어요" : "궁금한 점을 입력하세요"
+            }
             maxLength={1000}
             rows={2}
             disabled={limitReached}
             aria-label="질문 입력"
           />
-          <button type="submit" className="chat-btn is-primary" disabled={!draft.trim() || !!sending || limitReached}>
-            보내기
+          <button
+            type="submit"
+            className="chat-send"
+            aria-label="보내기"
+            disabled={!draft.trim() || !!sending || limitReached}
+          >
+            <Icon name="arrow-up" />
           </button>
         </div>
+        <p className="text-fine">Enter로 보내기 · Shift+Enter로 줄바꿈</p>
       </form>
     </section>
   )

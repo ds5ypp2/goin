@@ -1,23 +1,28 @@
 /* 하단 바(푸터) 스타일 (MUI 사용 없음, 전부 CSS)
-   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   값은 src/styles/tokens.css 의 변수 사용 */
 
 .footer {
-  padding: 20px 16px;
   border-top: 1px solid var(--color-border);
-  background: var(--color-bg-subtle);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  text-align: center;
+  background: var(--color-surface);
+}
+
+/* 안쪽 줄: 페이지와 같은 폭, 왼쪽 정렬 */
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--page-padding-x);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
 }
 
 .footer p {
-  margin: 4px 0;
+  margin: 0;
 }
 
 .footer strong {
-  color: var(--color-text-secondary);
-}
-
-.footer-copy {
-  margin-top: 8px;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
 }

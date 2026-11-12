@@ -19,10 +19,10 @@ export function formatPrice(n: number) {
   return n.toLocaleString("ko-KR", { maximumFractionDigits: n >= 100 ? 0 : 4 })
 }
 
-// 등락률: 0.0523 → "+5.23%"
+// 등락률: 0.0523 → "5.23%", -0.0113 → "1.13%"
+// 항상 changeMark(▲/▼) 옆에 붙여 쓰므로 부호(+/-)는 빼고 숫자만 (리디자인: "▲ 5.23%")
 export function formatRate(rate: number) {
-  const sign = rate > 0 ? "+" : ""
-  return `${sign}${(rate * 100).toFixed(2)}%`
+  return `${Math.abs(rate * 100).toFixed(2)}%`
 }
 
 // 등락 금액: 부호를 붙여서 표시

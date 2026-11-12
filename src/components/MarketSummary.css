@@ -1,26 +1,29 @@
-/* 메인 "AI 금일 시장요약" 스타일 — MUI 사용 없음, 색·크기는 tokens.css 변수 */
+/* 메인 "AI 금일 시장요약" 스타일 — MUI 사용 없음
+   카드·꼬리표·로딩 상자 모양은 App.css 공통 부품, 값은 tokens.css 변수 */
 
 .summary-box {
-  margin: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.summary-muted {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
 }
 
 .summary-text {
+  max-width: 68ch; /* 한 줄이 너무 길면 읽기 어려워서 글자 수로 폭 제한 */
   margin: 0;
-  font-size: var(--font-size-base);
-  line-height: 1.7;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-normal);
   white-space: pre-wrap; /* 서버가 보낸 줄바꿈 그대로 */
 }
 
-.summary-date {
-  margin: 8px 0 0;
-  color: var(--color-text-muted);
+.summary-error {
+  margin: 0;
+  color: var(--color-error);
   font-size: var(--font-size-sm);
+}
+
+@media (max-width: 640px) {
+  .summary-box {
+    padding: var(--space-4);
+  }
 }

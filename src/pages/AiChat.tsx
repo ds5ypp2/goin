@@ -18,6 +18,7 @@ import { Link, NavLink, useParams, useSearchParams } from "react-router-dom"
 import ChatPanel from "../components/ChatPanel"
 import { api } from "../utils/api"
 import type { AiUsage, Conversation } from "../types/ai"
+import Icon from "../components/Icon"
 import "./AiChat.css"
 
 // 왼쪽 목록에 필요한 두 가지를 동시에 요청 (Promise.all: 둘 다 올 때까지 기다림)
@@ -64,22 +65,35 @@ function AiChat() {
   const limitReached = !!usage && usage.used >= usage.limit
 
   return (
-    <div className="ai-page">
-      <div className="ai-notice" role="note">
-        <p>⚠️ 기록이 오래되거나 많은 경우 지워질 수 있어요. (회원당 최근 대화 20개까지 보관)</p>
-        <p>AI 답변은 참고용이며 투자 권유가 아닙니다. 투자 판단의 책임은 본인에게 있습니다.</p>
+    <div className="page ai-page">
+      <div className="note is-warning" role="note">
+        <Icon name="alert" />
+        <span>
+          기록이 오래되거나 많은 경우 지워질 수 있어요. (회원당 최근 대화 20개까지 보관)
+          <br />
+          AI 답변은 참고용이며 <b>투자 권유가 아닙니다.</b> 투자 판단의 책임은 본인에게 있습니다.
+        </span>
       </div>
 
       <div className="ai-layout">
-        <aside className="ai-side">
+        <aside className="card ai-side" aria-label="대화 목록">
           <div className="ai-side-top">
-            <Link to="/ai" className="ai-new-btn">
-              ＋ 새 대화
+            <Link to="/ai" className="btn is-primary is-small is-full">
+              <Icon name="plus" size={16} />새 대화
             </Link>
             {usage && (
-              <span className={`ai-usage ${limitReached ? "is-full" : ""}`}>
-                오늘 질문 {usage.used} / {usage.limit}
-              </span>
+              <div className={`ai-usage ${limitReached ? "is-full" : ""}`}>
+                <div className="ai-usage-text">
+                  <span>오늘 질문</span>
+                  <span className="num">
+                    <b>{usage.used}</b> / {usage.limit}
+                  </span>
+                </div>
+                {/* 사용량 막대: 다 쓰면 빨강 */}
+                <div className="ai-usage-bar">
+                  <i style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
+                </div>
+              </div>
             )}
           </div>
 
@@ -93,7 +107,7 @@ function AiChat() {
                 {/* NavLink: 지금 보고 있는 대화면 active 클래스가 자동으로 붙음 */}
                 <NavLink to={`/ai/${c.id}`} className="ai-conv-item">
                   <span className="ai-conv-title">{c.title}</span>
-                  <span className="ai-conv-meta">
+                  <span className="ai-conv-meta num">
                     {c.market ?? "일반 상담"} · {c.updatedAt.slice(5, 16)}
                   </span>
                 </NavLink>

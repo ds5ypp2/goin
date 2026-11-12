@@ -1,38 +1,13 @@
 /* 메인 페이지 스타일 (MUI 사용 없음, 전부 CSS)
-   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   폭·여백 틀은 RootLayout.css 의 .page, 카드·제목 모양은 App.css 공통 부품 */
 
+/* 구역 사이를 다른 화면보다 넓게 (상·하위 / 선호 코인 / AI 요약) */
 .home-page {
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--page-padding);
+  gap: var(--space-10);
 }
 
-.home-section + .home-section {
-  margin-top: 32px; /* 구역(section) 사이 간격 */
-}
-
-.home-title {
-  margin: 0;
-  font-size: var(--font-size-page-title);
-}
-
-.home-sub {
-  margin: 4px 0 16px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-
-.home-heading {
-  margin: 0 0 12px;
-  font-size: var(--font-size-title);
-}
-
-/* 아직 준비 중인 구역 안내 */
-.home-empty {
-  margin: 0;
-  padding: 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
+@media (max-width: 640px) {
+  .home-page {
+    gap: var(--space-8);
+  }
 }

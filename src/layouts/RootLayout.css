@@ -9,4 +9,28 @@
 
 .layout-main {
   flex: 1;
+  padding: var(--page-padding-y) 0 var(--space-18);
+}
+
+/* 페이지 내용 폭 틀 — 각 페이지의 바깥 상자에 함께 붙여 씀
+   .page        : 넓은 페이지 (메인, 코인 목록, AI상담)
+   .page.narrow : 좁은 페이지 (코인 상세) */
+.page {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding-inline: var(--page-padding-x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.page.narrow {
+  max-width: calc(var(--page-width-narrow) + 2 * var(--page-padding-x));
+}
+
+@media (max-width: 640px) {
+  .layout-main {
+    padding-bottom: var(--space-10);
+  }
 }

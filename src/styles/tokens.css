@@ -1,108 +1,149 @@
 /* ==========================================================
-   디자인 토큰 (CSS 변수) — 사이트 전체의 색·글꼴·크기를 모아 둔 곳
+   디자인 토큰 (CSS 변수) — 사이트 전체의 색·글꼴·크기·여백을 모아 둔 곳
    ----------------------------------------------------------
-   - 디자인 가이드가 나오면 "이 파일의 값만" 바꾸면 전체에 반영됨
-   - 각 컴포넌트 CSS 에서는 색을 직접 쓰지 말고 var(--이름) 으로 사용
-       예) color: var(--color-rise);
+   - 값의 출처: 리디자인 캔버스 + design/REDESIGN_TOKENS.md (2026-11-12 확정)
+   - 각 컴포넌트 CSS 에서는 값을 직접 쓰지 말고 var(--이름) 으로 사용
+       예) color: var(--color-rise);  padding: var(--space-4);
    - :root = 문서 전체. 여기 선언한 변수는 모든 요소에서 사용 가능
+   - @media 안에서는 변수를 쓸 수 없어서 반응형 기준 폭은 숫자로 씀:
+       960px 이하 = 태블릿, 640px 이하 = 모바일 (이 두 개만 사용)
 
    ※ MUI 관련 (MUI 부분도 이 파일의 값을 따라가도록 연결해 둠)
-     - MUI 아이콘(PowerSettingsNewIcon 등)
-         → 부모 요소의 글자색(currentColor)을 따라감.
-           부모 CSS 에서 color: var(--color-...) 만 주면 아이콘 색이 바뀜
-     - MUI Tooltip(마우스 오버 말풍선) → 아래 "MUI 전용" 변수 사용
-     - MUI Tabs(로그인/회원가입 탭, 6단계 예정) → 아래 "MUI 전용" 변수 사용
-     - 연결 위치: src/styles/muiTheme.ts (MUI 테마가 이 변수들을 var() 로 참조)
+     - MUI 아이콘 → 부모 요소의 글자색(currentColor)을 따라감
+     - MUI Tooltip·Tabs·Dialog → 아래 "MUI 전용" 변수 사용
+     - 연결 위치: src/styles/muiTheme.ts
    ========================================================== */
 
 :root {
-  /* ---------- 글꼴 ---------- */
-  --font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  /* ---------- 글꼴 (index.html 에서 Google Fonts 로 불러옴) ---------- */
+  --font-family: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  /* 숫자(가격·등락률·거래대금), 로고. IBM Plex Mono 에는 한글이 없어서 한글은 본문 글꼴로 이어서 그림 */
+  --font-family-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, Menlo, Consolas, "Malgun Gothic", monospace;
 
-  /* ---------- 글자 크기 (작은 것 → 큰 것) ----------
-     디자인 가이드의 글자 크기 단계가 나오면 여기 값만 바꾸면 전체 반영 */
-  --font-size-2xs: 10px; /* 표 제목 옆 정렬 화살표 ▲▼ */
-  --font-size-xs: 11px; /* 아주 작은 설명 (상세 52주 설명) */
-  --font-size-sm: 12px; /* 보조 정보 (코드명, 날짜, 단위 안내) */
-  --font-size-md: 13px; /* 안내문·보조 글 (경고, 빈 목록 안내, 작은 버튼) */
-  --font-size-base: 14px; /* 본문 (표 내용, 대화 말풍선, 입력창) */
-  --font-size-lg: 15px; /* 조금 큰 본문 (로그인 버튼) */
-  --font-size-xl: 16px; /* 강조 본문·작은 제목 */
-  --font-size-title-sm: 17px; /* 대화창 제목 */
-  --font-size-title: 18px; /* 구역 제목 (선호 코인, AI 시장요약) */
-  --font-size-title-lg: 20px; /* 로고, 상세 보조 큰 숫자 */
-  --font-size-page-title: 22px; /* 페이지 제목 (오늘의 시장, 코인 목록) */
-  --font-size-price: 26px; /* 상세 코인 이름 */
-  --font-size-display: 36px; /* 상세 현재가 (가장 큰 숫자) */
+  /* ---------- 글자 크기 8단계 + 예외 1개 ---------- */
+  --font-size-xs: 12px; /* 코드명, 날짜, 단위 칩, 표 머리, 입력 오류, 푸터 */
+  --font-size-sm: 13px; /* 보조 글, 안내문, 작은 버튼, 닉네임 */
+  --font-size-base: 14px; /* 본문, 표 내용, 말풍선, 버튼 */
+  --font-size-lg: 16px; /* 입력창 글자, 시장요약 본문, 작은 제목, 상세 숫자 칸 */
+  --font-size-xl: 18px; /* 구역 제목 (선호 코인, AI 시장요약, 대화창 제목) */
+  --font-size-2xl: 24px; /* 로고, 모바일 페이지 제목, 상세 코인 이름 */
+  --font-size-3xl: 30px; /* PC 페이지 제목, 모바일 상세 현재가 */
+  --font-size-display: 40px; /* PC 상세 현재가 (가장 큰 숫자) */
+  --font-size-hero: 96px; /* 404 숫자만 */
+
+  /* ---------- 글자 굵기 · 줄 간격 (각 3단계) ---------- */
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600; /* 메뉴, 버튼, 코인 이름, 숫자, 라벨 */
+  --font-weight-bold: 700; /* 페이지 제목, 구역 제목 */
+  --line-height-tight: 1.2; /* 페이지 제목, 큰 숫자 */
+  --line-height-snug: 1.4; /* 구역 제목, 코인 이름, 대화 목록 */
+  --line-height-normal: 1.6; /* 본문, 말풍선, 안내 상자 */
+
+  /* ---------- 여백 (4px 단계) ----------
+     예외(변수 없이 씀): 2px(알약·태그 세로 여백), 1px(격자 사이 가는 선),
+     부품 높이 36px(작은 버튼) / 40px(검색·아이콘 버튼) / 44px(기본 버튼·입력창) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+
+  /* ---------- 모서리 ---------- */
+  --radius-sm: 6px; /* 등락 알약, 태그, 메뉴 강조, 말풍선 꼬리 쪽 */
+  --radius: 10px; /* 버튼, 입력창, 아이콘 버튼, 안내 상자 */
+  --radius-lg: 14px; /* 카드, Dialog, 말풍선, 선택 옵션 */
+  --radius-full: 999px; /* 단위 칩, 진행 막대, 점 */
+
+  /* ---------- 크기 ---------- */
+  --header-height: 64px;
+  --page-width: 1136px; /* 넓은 페이지 최대 폭 (안쪽 여백 포함): 메인, 코인 목록, AI상담 */
+  --page-width-narrow: 720px; /* 좁은 페이지 "내용" 폭: 코인 상세 */
+  --form-width: 420px; /* 로그인·회원가입 카드 */
+  --page-padding-y: var(--space-10); /* 페이지 위 여백 */
+  --page-padding-x: var(--space-8); /* 페이지 좌우 여백 */
 
   /* ---------- 글자색 ---------- */
-  --color-text: #111827; /* 기본 글자 (제목, 강조) */
-  --color-text-secondary: #6b7280; /* 보조 글자 (메뉴, 표 제목) */
-  --color-text-muted: #9ca3af; /* 흐린 글자 (코드명, 설명, 안내문) */
-  --color-text-inverse: #ffffff; /* 어두운 배경 위 글자 */
+  --color-text: #11151c;
+  --color-text-secondary: #525c6e; /* 보조 글자 (메뉴, 표 머리, 안내문, 코드명) */
+  --color-text-muted: #525c6e; /* secondary 와 합침 (같은 값). 새 코드는 secondary 사용 */
+  --color-text-inverse: #ffffff;
 
-  /* ---------- 배경 ---------- */
-  --color-bg: #ffffff; /* 페이지·상단 바 배경 */
-  --color-bg-subtle: #f9fafb; /* 표 줄에 마우스 올렸을 때 */
-  --color-bg-hover: #f3f4f6; /* 아이콘 버튼에 마우스 올렸을 때 */
+  /* ---------- 바탕 ---------- */
+  --color-bg: #e4e8ee; /* 페이지 바탕 (카드 뒤) */
+  --color-surface: #ffffff; /* 카드, 상단 바, 푸터, 입력창, 보조 버튼 */
+  --color-bg-subtle: #f5f7fa; /* 표 머리, 표 줄 hover, 채워진 입력창, 로딩 상자 */
+  --color-bg-hover: #edf0f4; /* 아이콘 버튼·보조 버튼 hover */
 
-  /* ---------- 테두리 ---------- */
-  --color-border: #e5e7eb; /* 상단 바 아래줄, 표 제목 아래줄 */
-  --color-border-light: #f3f4f6; /* 표 줄 사이 구분선 */
-  --color-border-input: #d1d5db; /* 입력창·버튼 테두리 */
+  /* ---------- 선 ---------- */
+  --color-border: #dce1e8; /* 카드 테두리, 상단 바 아래줄, 카드 머리 아래줄 */
+  --color-border-light: #e9edf2; /* 표 줄 사이, 목록 줄 사이 */
+  --color-border-input: #c9d0da; /* 입력창, 보조 버튼, 아이콘 버튼, 선택 상자 */
 
-  /* ---------- 의미 색 (시세) ----------
-     국내 거래소 관례: 상승 = 빨강, 하락 = 파랑 */
-  --color-rise: #dc2626;
-  --color-fall: #2563eb;
-
-  /* ---------- 의미 색 (상태·기능) ---------- */
-  --color-error: #dc2626; /* 오류 메시지 */
-  --color-login: #16a34a; /* 전원 아이콘: 로그아웃 상태(누르면 로그인) = 초록 */
-  --color-logout: #dc2626; /* 전원 아이콘: 로그인 상태(누르면 로그아웃) = 빨강 */
-  --color-favorite: #f59e0b; /* 선호 코인 ★ */
-  --color-warning-bg: #fffbeb; /* 경고 안내 상자 배경 (AI 상담 "기록이 지워질 수 있어요") */
-  --color-warning-border: #fde68a; /* 경고 안내 상자 테두리 */
-  --color-warning-text: #92400e; /* 경고 안내 상자 글자 */
-
-  /* ---------- AI 상담 (7단계) ---------- */
-  --color-chat-user-bg: #111827; /* 내 질문 말풍선 배경 */
-  --color-chat-user-text: #ffffff; /* 내 질문 말풍선 글자 */
-  --color-chat-ai-bg: #f3f4f6; /* AI 답변 말풍선 배경 */
-  --color-chat-ai-text: #111827; /* AI 답변 말풍선 글자 */
-  --color-selected-bg: #f3f4f6; /* 대화 목록에서 지금 보고 있는 대화 */
-
-  /* ---------- 주요 버튼 (예: AI상담 버튼) ---------- */
-  --color-primary: #111827;
-  --color-primary-hover: #374151;
+  /* ---------- 주요 색 (청록) ---------- */
+  --color-primary: #0a6e5f; /* 주요 버튼, 링크, 포커스 테두리 */
+  --color-primary-hover: #085a4e;
+  --color-primary-subtle: #e2f2ef; /* 연한 청록 바탕: 태그, 완료 안내, 선택된 옵션 */
   --color-on-primary: #ffffff; /* 주요 버튼 위 글자 */
 
-  /* ---------- 모양·크기 ---------- */
-  --radius: 6px; /* 버튼·입력창 모서리 둥글기 */
-  --header-height: 56px;
-  --page-width: 960px; /* 넓은 페이지 최대 폭 (코인 목록) */
-  --page-width-narrow: 720px; /* 좁은 페이지 최대 폭 (코인 상세) */
-  --page-padding: 24px 16px; /* 페이지 안쪽 여백 */
+  /* ---------- 시세 — 국내 거래소 관례: 상승 = 빨강, 하락 = 파랑 ---------- */
+  --color-rise: #c9252f;
+  --color-fall: #1f5bd0;
+  --color-rise-subtle: #fcebec; /* 상승 알약 바탕 */
+  --color-fall-subtle: #e7effc; /* 하락 알약 바탕 */
+
+  /* ---------- 상태·기능 ---------- */
+  --color-error: #b42318;
+  --color-error-subtle: #fdecea; /* 오류 안내 상자, 입력 오류 테두리 번짐 */
+  --color-login: #15803d; /* 전원 아이콘: 로그아웃 상태(누르면 로그인) = 초록 */
+  --color-logout: #c9252f; /* 전원 아이콘: 로그인 상태(누르면 로그아웃) = 빨강 */
+  --color-favorite: #b57b00; /* 선호 코인 ★ */
+  --color-warning-bg: #fff4d6; /* AI 상담 경고 상자 */
+  --color-warning-border: #f0d48a;
+  --color-warning-text: #6e4800;
+
+  /* ---------- AI 상담 ---------- */
+  --color-chat-user-bg: #0a6e5f; /* 내 질문 말풍선 (= primary) */
+  --color-chat-user-text: #ffffff;
+  --color-chat-ai-bg: #f5f7fa; /* AI 답변 말풍선 (= bg-subtle) */
+  --color-chat-ai-text: #11151c;
+  --color-selected-bg: #e2f2ef; /* 지금 보고 있는 대화 (= primary-subtle) */
+
+  /* ---------- 그림자 ---------- */
+  --shadow-card: 0 1px 2px rgba(17, 21, 28, 0.05), 0 8px 24px rgba(17, 21, 28, 0.06);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.3); /* 확인 창(Dialog) */
 
   /* ---------- MUI 전용 (muiTheme.ts 에서 사용) ---------- */
-  --mui-tooltip-bg: rgba(17, 24, 39, 0.92); /* Tooltip 말풍선 배경 */
-  --mui-tooltip-text: #ffffff; /* Tooltip 말풍선 글자 */
+  --mui-tooltip-bg: #11151c;
+  --mui-tooltip-text: #ffffff;
   --mui-tooltip-font-size: 12px;
-  --mui-tab-active: #111827; /* Tabs: 선택된 탭 글자·밑줄 (6단계) */
-  --mui-tab-inactive: #6b7280; /* Tabs: 선택 안 된 탭 글자 (6단계) */
-  --mui-dialog-bg: #ffffff; /* Dialog(확인 창) 배경 */
-  --mui-dialog-backdrop: rgba(17, 24, 39, 0.4); /* Dialog 뒤 어두운 배경 */
-  --mui-dialog-width: 360px; /* Dialog 최대 폭 */
+  --mui-tab-active: #0a6e5f;
+  --mui-tab-inactive: #525c6e;
+  --mui-dialog-bg: #ffffff;
+  --mui-dialog-backdrop: rgba(10, 14, 20, 0.45);
+  --mui-dialog-width: 400px;
+}
+
+/* 모바일(640px 이하): 상단 바를 낮추고 페이지 여백을 줄임 */
+@media (max-width: 640px) {
+  :root {
+    --header-height: 56px;
+    --page-padding-y: var(--space-6);
+    --page-padding-x: var(--space-4);
+  }
 }
 
 /* ==========================================================
    다크 모드 (어두운 화면) — 상단 바의 달/해 아이콘으로 전환 (hooks/useColorMode.ts)
    ----------------------------------------------------------
    - <html data-theme="dark"> 일 때 아래 값이 위의 기본(밝은) 값을 덮어씀
-   - "색" 변수만 다시 정의 (글자 크기·모서리·폭은 밝은 화면과 같음)
-   - 처음 접속: 저장된 선택(localStorage "goin.theme") → 없으면 컴퓨터 설정(prefers-color-scheme)
+   - "색" 변수만 다시 정의 (글자 크기·여백·모서리·폭은 밝은 화면과 같음)
+   - 처음 접속: 저장된 선택(localStorage "goin.theme") → 없으면 컴퓨터 설정
      index.html 의 작은 스크립트가 화면이 그려지기 "전에" 적용 → 흰 화면이 번쩍이지 않음
-   - 디자인 가이드에 다크 색이 나오면 여기 값만 바꾸면 됨
    ========================================================== */
 
 :root {
@@ -110,54 +151,54 @@
 }
 
 :root[data-theme="dark"] {
-  color-scheme: dark; /* 브라우저 기본 부품도 어두운 모양 */
+  color-scheme: dark;
 
-  /* 글자 */
-  --color-text: #f3f4f6;
-  --color-text-secondary: #9ca3af;
-  --color-text-muted: #6b7280;
-  --color-text-inverse: #111827;
+  --color-text: #edf0f5;
+  --color-text-secondary: #a7b1c1;
+  --color-text-muted: #a7b1c1;
+  --color-text-inverse: #11151c;
 
-  /* 배경 */
-  --color-bg: #111827;
-  --color-bg-subtle: #1f2937;
-  --color-bg-hover: #374151;
+  --color-bg: #05070a;
+  --color-surface: #1b2330;
+  --color-bg-subtle: #232d3b;
+  --color-bg-hover: #2a3546;
 
-  /* 선 */
-  --color-border: #374151;
-  --color-border-light: #1f2937;
-  --color-border-input: #4b5563;
+  --color-border: #334052;
+  --color-border-light: #2a3442;
+  --color-border-input: #46546a;
 
-  /* 시세 — 어두운 바탕에서 잘 보이도록 밝은 빨강·파랑 (의미는 그대로: 상승 빨강, 하락 파랑) */
-  --color-rise: #f87171;
-  --color-fall: #60a5fa;
+  --color-primary: #3fc7b0;
+  --color-primary-hover: #66d6c3;
+  --color-primary-subtle: #10302b;
+  --color-on-primary: #05201b;
 
-  /* 상태·기능 */
-  --color-error: #f87171;
+  /* 시세 — 어두운 바탕에서 잘 보이는 밝은 빨강·파랑 (의미 유지) */
+  --color-rise: #ff6b74;
+  --color-fall: #6aa0ff;
+  --color-rise-subtle: #3b1a1f;
+  --color-fall-subtle: #15253f;
+
+  --color-error: #ff8174;
+  --color-error-subtle: #3a1a17;
   --color-login: #4ade80;
-  --color-logout: #f87171;
-  --color-favorite: #fbbf24;
-  --color-warning-bg: #422006;
-  --color-warning-border: #92400e;
-  --color-warning-text: #fde68a;
+  --color-logout: #ff6b74;
+  --color-favorite: #f2bc3a;
+  --color-warning-bg: #2d2511;
+  --color-warning-border: #5c4a1a;
+  --color-warning-text: #f4c766;
 
-  /* AI 상담 */
-  --color-chat-user-bg: #f3f4f6;
-  --color-chat-user-text: #111827;
-  --color-chat-ai-bg: #1f2937;
-  --color-chat-ai-text: #f3f4f6;
-  --color-selected-bg: #1f2937;
+  --color-chat-user-bg: #3fc7b0;
+  --color-chat-user-text: #05201b;
+  --color-chat-ai-bg: #232d3b;
+  --color-chat-ai-text: #edf0f5;
+  --color-selected-bg: #10302b;
 
-  /* 주요 버튼 — 어두운 바탕에서는 밝은 버튼 + 어두운 글자 */
-  --color-primary: #f3f4f6;
-  --color-primary-hover: #d1d5db;
-  --color-on-primary: #111827;
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.55);
 
-  /* MUI 전용 */
-  --mui-tooltip-bg: rgba(243, 244, 246, 0.95);
-  --mui-tooltip-text: #111827;
-  --mui-tab-active: #f3f4f6;
-  --mui-tab-inactive: #9ca3af;
-  --mui-dialog-bg: #1f2937;
+  --mui-tooltip-bg: #edf0f5;
+  --mui-tooltip-text: #11151c;
+  --mui-tab-active: #3fc7b0;
+  --mui-tab-inactive: #a7b1c1;
+  --mui-dialog-bg: #1b2330;
   --mui-dialog-backdrop: rgba(0, 0, 0, 0.6);
 }

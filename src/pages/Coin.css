@@ -3,90 +3,135 @@
      - ☆/★ 버튼의 마우스 오버 설명 말풍선: @mui/material 의 Tooltip
          → 말풍선 색·글자 크기는 src/styles/muiTheme.ts (tokens.css 의 --mui-tooltip-*)
    나머지(별 버튼 모양 포함)는 모두 이 파일의 CSS
-   색·크기 값은 src/styles/tokens.css 의 변수 사용 */
+   카드·알약·빈 상태·로딩 상자 모양은 App.css 공통 부품, 값은 tokens.css 변수 */
 
-.coin-page {
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--page-padding);
-}
+/* ---------- 제목 줄 오른쪽: 검색창 + 선호만 보기 ---------- */
 
-.coin-toolbar {
+.coin-controls {
   display: flex;
-  flex-wrap: wrap; /* 화면이 좁으면 검색창이 아래 줄로 내려감 */
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-3);
 }
 
-.coin-title {
-  margin: 0;
-  font-size: var(--font-size-page-title);
-}
-
+/* 검색창: 돋보기 + 입력 칸을 한 상자로 */
 .coin-search {
-  flex: 1;
-  max-width: 320px;
-  min-width: 200px;
-  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 280px;
+  height: 40px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border-input);
   border-radius: var(--radius);
-  font-size: var(--font-size-base);
-}
-
-.coin-message {
-  padding: 24px 0;
-  text-align: center;
+  background: var(--color-surface);
   color: var(--color-text-secondary);
 }
 
-.coin-error {
-  color: var(--color-error);
+.coin-search:focus-within,
+.coin-search.has-value {
+  border-color: var(--color-primary);
+}
+
+.coin-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+}
+
+/* "★ 선호만 보기 (8)" 체크 상자 */
+.coin-only-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.coin-only-fav.is-on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.coin-only-fav input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.coin-only-fav-star {
+  display: inline-flex;
+  color: var(--color-favorite);
 }
 
 /* ---------- 표 ---------- */
 
+/* 좁은 화면에서 표가 넘치면 상자 안에서 옆으로 밀어 보기 */
+.coin-table-wrap {
+  overflow-x: auto;
+}
+
 .coin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--font-size-base);
 }
 
 .coin-table th {
-  padding: 0;
-  border-bottom: 2px solid var(--color-border);
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   text-align: right;
+  white-space: nowrap;
+}
+
+.coin-table td {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border-light);
+  vertical-align: middle;
+}
+
+.coin-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* 코인명 열(두 번째, 첫 번째는 ★ 열)은 왼쪽 정렬 */
-.coin-table th:nth-child(2) {
+.coin-table th:nth-child(2),
+.coin-name-col {
   text-align: left;
 }
 
 /* 표 제목 = 정렬 버튼 */
 .coin-sort {
-  padding: 10px 8px;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-weight: 600;
+  color: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
-.coin-sort:hover {
+.coin-sort:hover,
+.coin-sort.is-on {
   color: var(--color-text);
-}
-
-.coin-sort-mark {
-  margin-left: 4px;
-  font-size: var(--font-size-2xs);
-}
-
-.coin-table td {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--color-border-light);
 }
 
 .coin-row {
@@ -98,79 +143,114 @@
 }
 
 .coin-name {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
 }
 
-.coin-code,
-.coin-sub {
-  font-size: var(--font-size-sm);
+.coin-code {
   color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
-/* 숫자 칸: 오른쪽 정렬 + 숫자 폭을 같게 해서 자릿수가 세로로 맞도록 */
+/* 숫자 칸: 오른쪽 정렬 */
 .coin-num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 상승 / 하락 색 (RISE / FALL / EVEN 은 업비트 change 값을 그대로 클래스명으로 사용) */
-.coin-num.RISE,
-.coin-num.RISE .coin-sub {
-  color: var(--color-rise);
-}
-
-.coin-num.FALL,
-.coin-num.FALL .coin-sub {
-  color: var(--color-fall);
-}
-
-/* ---------- 선호관리 ---------- */
-
-/* 검색창 + "선호만 보기" 묶음 */
-.coin-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  flex: 1;
-  justify-content: flex-end;
-}
-
-.coin-only-fav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-base);
-  cursor: pointer;
   white-space: nowrap;
 }
 
-/* 맨 앞 별 열: 폭을 좁게 고정 */
+/* 전일 대비: 알약 + 아래 작은 등락 금액 */
+.coin-change {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.coin-sub {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+}
+
+/* ---------- 선호 열 ---------- */
+
 .coin-table th.coin-fav-col,
 .coin-table td.coin-fav-col {
-  width: 40px;
-  padding-left: 4px;
+  width: 44px;
+  padding-left: var(--space-3);
   padding-right: 0;
   text-align: center;
 }
 
-.coin-fav-head {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
 .coin-star {
-  padding: 4px;
-  border: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-title);
-  line-height: 1;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
-.coin-star:hover,
+.coin-star:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-favorite);
+}
+
 .coin-star.is-on {
   color: var(--color-favorite);
+}
+
+/* ---------- 불러오는 중 ---------- */
+
+.coin-sk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 80px;
+  gap: var(--space-6);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.coin-sk-row > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.coin-sk-note {
+  padding: var(--space-3) var(--space-5);
+}
+
+/* ---------- 반응형 ---------- */
+
+/* 태블릿: 칸 여백만 줄임 (열은 그대로) */
+@media (max-width: 960px) {
+  .coin-table th,
+  .coin-table td {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* 모바일: 검색창 한 줄 전체, 거래대금 열 숨김 */
+@media (max-width: 640px) {
+  .coin-controls {
+    width: 100%;
+  }
+
+  .coin-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .coin-hide-m {
+    display: none;
+  }
+
+  .coin-table th.coin-fav-col,
+  .coin-table td.coin-fav-col {
+    width: 36px;
+    padding-left: var(--space-2);
+  }
 }

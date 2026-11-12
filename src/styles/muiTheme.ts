@@ -27,7 +27,10 @@ export const muiTheme = createTheme({
           backgroundColor: "var(--mui-tooltip-bg)",
           color: "var(--mui-tooltip-text)",
           fontSize: "var(--mui-tooltip-font-size)",
+          fontWeight: "var(--font-weight-semibold)",
+          borderRadius: "var(--radius-sm)",
         },
+        arrow: { color: "var(--mui-tooltip-bg)" },
       },
     },
     // 탭 (6단계 로그인/회원가입에서 사용 예정)
@@ -35,6 +38,10 @@ export const muiTheme = createTheme({
       styleOverrides: {
         root: {
           color: "var(--mui-tab-inactive)",
+          fontFamily: "var(--font-family)",
+          fontSize: "var(--font-size-base)",
+          fontWeight: "var(--font-weight-semibold)",
+          letterSpacing: 0,
           "&.Mui-selected": { color: "var(--mui-tab-active)" },
         },
       },
@@ -50,8 +57,9 @@ export const muiTheme = createTheme({
         paper: {
           width: "100%",
           maxWidth: "var(--mui-dialog-width)",
-          margin: "16px",
-          borderRadius: "var(--radius)",
+          margin: "var(--space-4)",
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "var(--shadow-dialog)",
           backgroundColor: "var(--mui-dialog-bg)",
           color: "var(--color-text)",
         },
