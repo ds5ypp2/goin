@@ -66,3 +66,19 @@ a.fav-item:hover {
     font-size: var(--font-size-lg);
   }
 }
+
+/* ---------- 제목 줄: 왼쪽 [제목 + 개수] 한 묶음 / 오른쪽 순서 버튼 (2026-11-13) ---------- */
+.fav-head {
+  align-items: center;
+  flex-wrap: wrap; /* 아주 좁으면 버튼이 다음 줄로 */
+}
+
+/* 제목과 개수를 왼쪽에 붙여서 한 줄로 (모바일에서도 꺾이지 않게) */
+.fav-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* 순서 전환 버튼 모양은 App.css 공통 부품 .seg / .seg-btn */

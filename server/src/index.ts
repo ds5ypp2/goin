@@ -5,7 +5,9 @@
    [라우트 = "이 주소로 요청이 오면 이 함수를 실행"]
      GET /api/health          서버 동작 확인
      GET /api/coins           원화 코인 전체 목록 + 시세
+     GET /api/coins/sparklines?markets=KRW-BTC,KRW-ETH   최근 24시간 시세 흐름 (메인 작은 그래프)
      GET /api/coins/:market   코인 1개 상세 (예: /api/coins/KRW-BTC)
+     GET /api/coins/:market/candles?range=1d|1w|1m   코인 상세의 큰 시세 차트 (기간별)
      /api/auth/...            회원가입·로그인·로그아웃·내 정보 (auth.ts)
      /api/favorites/...       선호 코인 (me.ts, 로그인 필수)
      /api/settings            회원 설정: 최소 거래대금 (me.ts, 로그인 필수)
@@ -15,7 +17,7 @@ import express, { type ErrorRequestHandler } from "express"
 import session from "express-session"
 import MySQLStoreFactory from "express-mysql-session"
 import { db, TABLES } from "./db.ts"
-import { getCoinDetail, getKrwCoins, MARKET_PATTERN } from "./upbit.ts"
+import { getCandles, getCoinDetail, getKrwCoins, getSparklines, isChartRange, MARKET_PATTERN, SPARK_MAX_MARKETS } from "./upbit.ts"
 import { authRouter } from "./auth.ts"
 import { favoritesRouter, settingsRouter } from "./me.ts"
 import { aiRouter } from "./aiRoutes.ts"
@@ -74,6 +76,54 @@ app.get("/api/health", (_req, res) => {
 app.get("/api/coins", async (_req, res) => {
   try {
     res.json(await getKrwCoins())
+  } catch (err) {
+    console.error(err)
+    res.status(502).json({ message: "시세 정보를 가져오지 못했습니다." })
+  }
+})
+
+// 최근 24시간 시세 흐름 (메인 상·하위 카드의 스파크라인)
+//   GET /api/coins/sparklines?markets=KRW-BTC,KRW-ETH  →  { "KRW-BTC": [{ time, price } 24개], ... }
+// ※ 아래 "/api/coins/:market" 보다 "먼저" 적어야 함
+//   (순서가 반대면 Express 가 "sparklines" 를 코인 코드(:market)로 착각해서 상세 라우트로 보냄)
+app.get("/api/coins/sparklines", async (req, res) => {
+  // ?markets= 값: 쉼표로 나눔 → 앞뒤 공백 제거·대문자 → 빈 값 제거 → 중복 제거
+  const raw = typeof req.query.markets === "string" ? req.query.markets : ""
+  const markets = [...new Set(raw.split(",").map((m) => m.trim().toUpperCase()).filter(Boolean))]
+
+  if (markets.length === 0 || markets.length > SPARK_MAX_MARKETS || !markets.every((m) => MARKET_PATTERN.test(m))) {
+    res.status(400).json({ message: `markets 에 원화 마켓 코드를 1~${SPARK_MAX_MARKETS}개 넣어 주세요.` })
+    return
+  }
+
+  try {
+    res.json(await getSparklines(markets))
+  } catch (err) {
+    console.error(err)
+    res.status(502).json({ message: "시세 정보를 가져오지 못했습니다." })
+  }
+})
+
+// 코인 상세의 큰 시세 차트: 기간별 가격 흐름
+//   GET /api/coins/KRW-BTC/candles?range=1d  →  [{ time, price }, ...] (옛날 → 지금)
+//   range: 1d(1일, 10분 단위) / 1w(1주, 1시간 단위) / 1m(1개월, 하루 단위). 없으면 1d
+// (주소 끝이 "/candles"라서 아래 "/api/coins/:market" 과 겹치지 않음 → 순서 상관없음)
+app.get("/api/coins/:market/candles", async (req, res) => {
+  const market = req.params.market.toUpperCase()
+  const range = req.query.range ?? "1d"
+
+  if (!MARKET_PATTERN.test(market) || !isChartRange(range)) {
+    res.status(400).json({ message: "잘못된 마켓 코드 또는 기간입니다. (기간: 1d, 1w, 1m)" })
+    return
+  }
+
+  try {
+    const points = await getCandles(market, range)
+    if (!points) {
+      res.status(404).json({ message: "존재하지 않는 코인입니다." })
+      return
+    }
+    res.json(points)
   } catch (err) {
     console.error(err)
     res.status(502).json({ message: "시세 정보를 가져오지 못했습니다." })

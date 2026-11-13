@@ -1,5 +1,5 @@
 /* AI 상담 + 금일 시장요약 API (/api/ai/...) — 모두 로그인 필수 (원안: "비로그인 시 사용 X")
-   - 실제로 AI 에게 묻는 일은 ai.ts 에 맡김 (지금은 가짜 AI)
+   - 실제로 AI 에게 묻는 일은 ai.ts 에 맡김 (Claude, 2026-11-13 연결)
    - 저장은 store/conversations.ts, store/aiUsage.ts, store/summaries.ts
 
    [API]
@@ -25,6 +25,7 @@ import {
   addMessage,
   createConversation,
   deleteConversation,
+  deleteMessage,
   findConversation,
   listConversations,
   listMessages,
@@ -73,17 +74,30 @@ async function checkLimit(userId: number, res: Response): Promise<boolean> {
   return true
 }
 
+// AI 답변을 받지 못했을 때 던지는 오류 (라우트가 이것을 보고 502 응답)
+class AiFailedError extends Error {}
+const AI_FAILED_MESSAGE = "AI 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요. (질문 횟수는 차감되지 않았어요)"
+
 /* 질문 저장 → AI 답변 받기 → 답변 저장 → 횟수 +1
    - AI 에게는 최근 AI_CONTEXT_MESSAGES 개만 보냄 (방금 질문 포함)
-   - 대화에 코인이 연결돼 있으면 그 코인의 지금 시세도 함께 넘김 (AI 는 실시간 시세를 모르기 때문) */
+   - 대화에 코인이 연결돼 있으면 그 코인의 지금 시세도 함께 넘김 (AI 는 실시간 시세를 모르기 때문)
+   - AI 가 실패하면(네트워크·한도 초과 등) 방금 저장한 질문을 지우고 AiFailedError → 횟수도 안 늘어남
+     (화면은 실패하면 입력했던 질문을 입력창에 되돌려 주므로 그대로 다시 보내면 됨) */
 async function answer(userId: number, conversation: Conversation, question: string) {
   const userMessage = await addMessage(conversation.id, "user", question)
   const history = await recentMessages(conversation.id, AI_CONTEXT_MESSAGES)
   const coin = conversation.market ? await getCoinDetail(conversation.market) : null
-  const reply = await askAi(
-    history.map((m) => ({ role: m.role, content: m.content })),
-    coin,
-  )
+  let reply: string
+  try {
+    reply = await askAi(
+      history.map((m) => ({ role: m.role, content: m.content })),
+      coin,
+    )
+  } catch (err) {
+    console.error("AI 호출 실패:", err) // 원인은 서버 터미널에만 (화면에는 일반 안내)
+    await deleteMessage(userMessage.id)
+    throw new AiFailedError()
+  }
   const aiMessage = await addMessage(conversation.id, "assistant", reply)
   await addTodayUsage(userId)
   return [userMessage, aiMessage]
@@ -136,8 +150,14 @@ aiRouter.post("/conversations", async (req, res) => {
   if (!(await checkLimit(userId, res))) return
 
   const id = await createConversation(userId, market, title.slice(0, MAX_TITLE_LENGTH))
-  const messages = await answer(userId, (await findConversation(userId, id))!, question)
-  res.status(201).json({ conversation: await findConversation(userId, id), messages })
+  try {
+    const messages = await answer(userId, (await findConversation(userId, id))!, question)
+    res.status(201).json({ conversation: await findConversation(userId, id), messages })
+  } catch (err) {
+    if (!(err instanceof AiFailedError)) throw err
+    await deleteConversation(userId, id) // 첫 답변을 못 받은 새 대화는 남기지 않음 (빈 대화가 목록에 쌓이지 않게)
+    res.status(502).json({ message: AI_FAILED_MESSAGE })
+  }
 })
 
 aiRouter.get("/conversations/:id", async (req, res) => {
@@ -162,12 +182,17 @@ aiRouter.post("/conversations/:id/messages", async (req, res) => {
   if (question === null) return
   if (!(await checkLimit(userId, res))) return
 
-  const messages = await answer(userId, conversation, question)
-  res.json({
-    conversation: await findConversation(userId, conversation.id),
-    messages,
-    used: await getTodayUsage(userId),
-  })
+  try {
+    const messages = await answer(userId, conversation, question)
+    res.json({
+      conversation: await findConversation(userId, conversation.id),
+      messages,
+      used: await getTodayUsage(userId),
+    })
+  } catch (err) {
+    if (!(err instanceof AiFailedError)) throw err
+    res.status(502).json({ message: AI_FAILED_MESSAGE })
+  }
 })
 
 aiRouter.patch("/conversations/:id", async (req, res) => {

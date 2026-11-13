@@ -1,0 +1,19 @@
+/* 화면 아래 알림 안의 글자·아이콘 배치
+   ※ 이 컴포넌트에서 MUI로 처리하는 부분
+     - 알림 상자(Snackbar)·닫기 버튼(IconButton)·아이콘(ErrorOutlineRounded / CheckCircleOutlineRounded / Close): @mui/material, @mui/icons-material
+         → 상자 배경·글자색·모서리 = src/styles/muiTheme.ts 의 MuiSnackbarContent (tokens.css 변수)
+   여기서는 아이콘과 글자의 배치·아이콘 색만 (값은 tokens.css 변수) */
+
+.notify-message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.notify-message.is-error svg {
+  color: var(--color-error);
+}
+
+.notify-message.is-success svg {
+  color: var(--color-primary);
+}

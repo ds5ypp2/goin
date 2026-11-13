@@ -15,6 +15,7 @@ import { changeMark, formatChangePrice, formatPrice, formatRate, formatTradePric
 import Amount from "../components/Amount"
 import UnitGuide from "../components/UnitGuide"
 import Icon from "../components/Icon"
+import CoinChart from "../components/CoinChart"
 import "./CoinDetail.css"
 
 function CoinDetail() {
@@ -131,6 +132,9 @@ function CoinDetail() {
               </div>
             </div>
           </section>
+
+          {/* 큰 시세 차트: [1일 | 1주 | 1개월] (MUI LineChart, 나중에 불러오기) */}
+          <CoinChart market={coin.market} />
 
           <UnitGuide />
 

@@ -1,0 +1,50 @@
+/* 코인 상세 큰 시세 차트 카드 스타일
+   ※ 이 컴포넌트에서 MUI로 처리하는 부분
+     - 그래프 자체(선·면·축·보조선·마우스 오버 안내선·말풍선): @mui/x-charts 의 LineChart (CoinChartView.tsx)
+         → 선 색 = CoinChart.tsx 의 color(tokens.css 변수), 축·보조선 색 = CoinChartView.tsx 의 sx(tokens.css 변수)
+         → 말풍선 모양 = src/styles/muiTheme.ts (MuiChartsTooltip)
+   카드·버튼·알약 모양은 App.css 공통 부품(.card, .seg, .pill), 값은 tokens.css 변수 */
+
+.coin-chart-head {
+  flex-wrap: wrap; /* 좁은 화면에서는 기간 버튼이 다음 줄로 */
+  gap: var(--space-3);
+}
+
+/* 제목 + 기간 등락 알약 + 설명 한 묶음 */
+.coin-chart-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.coin-chart-body {
+  height: var(--chart-height);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+}
+
+/* 불러오는 중: 그래프 자리 전체를 회색 상자 (App.css 의 .sk 반짝임) */
+.chart-sk {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 실패·데이터 부족 안내 */
+.coin-chart-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* 그래프 아래 축 단위 안내 한 줄 */
+.coin-chart-axis {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

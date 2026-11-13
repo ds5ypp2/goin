@@ -9,11 +9,13 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { FavoritesContext } from "./favoritesContext"
 import { useAuth } from "../hooks/useAuth"
+import { useNotify } from "../hooks/useNotify"
 
 type Saved = { userId: number; markets: string[] }
 
 function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+  const notify = useNotify() // 실패 안내를 화면 아래 알림(MUI Snackbar)으로
   const [saved, setSaved] = useState<Saved | null>(null)
 
   // 로그인한 회원이 바뀔 때마다 서버에서 목록 가져오기
@@ -49,7 +51,7 @@ function FavoritesProvider({ children }: { children: ReactNode }) {
       setSaved({ userId: user.id, markets: await res.json() })
     } catch {
       setSaved({ userId: user.id, markets: before }) // 실패 → 되돌리기
-      alert("선호 코인을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
+      notify("선호 코인을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.")
     }
   }
 

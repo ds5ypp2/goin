@@ -1,4 +1,4 @@
-/* 상단 바: 로고 / 코인 / AI상담 / 화면 모드(달·해 아이콘) / 로그인 on/off(전원 아이콘)
+/* 상단 바: 로고 / 코인 / AI상담 / 코인 검색(HeaderSearch, MUI Autocomplete) / 화면 모드(달·해 아이콘) / 로그인 on/off(전원 아이콘)
    - 디자인은 Header.css 로 작업, MUI는 꼭 필요한 부분만 사용
      · MUI 사용: PowerSettingsNewIcon(전원 아이콘), DarkModeOutlined·LightModeOutlined(달·해 아이콘), Tooltip(마우스 오버 설명)
    - NavLink는 현재 페이지 메뉴에 자동으로 "active" 클래스를 붙여 줌 → CSS의 .active로 강조 */
@@ -10,6 +10,7 @@ import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined" // MUI
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined" // MUI
 import { useAuth } from "../hooks/useAuth"
 import { useColorMode } from "../hooks/useColorMode"
+import HeaderSearch from "./HeaderSearch"
 import "./Header.css"
 
 function Header() {
@@ -43,6 +44,9 @@ function Header() {
             AI상담
           </NavLink>
         </nav>
+
+        {/* 코인 검색: 어느 화면에서든 코인 이름·심볼로 찾아 상세로 이동 (좁은 화면에서는 숨김) */}
+        <HeaderSearch />
 
         {/* 로그인 상태면 닉네임 표시 (margin-left:auto 로 오른쪽 끝 묶음 시작) */}
         <div className="header-user">

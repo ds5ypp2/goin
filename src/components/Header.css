@@ -108,7 +108,7 @@
 }
 
 .header-icon-btn svg {
-  font-size: 20px; /* MUI 아이콘 크기 */
+  font-size: var(--font-size-icon); /* MUI 아이콘 크기 */
 }
 
 .header-mode {
@@ -130,7 +130,21 @@
 }
 
 /* 모바일: 간격을 줄이고 닉네임 숨김 */
+/* 코인 검색이 오른쪽 묶음 바로 앞에 붙도록: 검색창이 남는 공간을 왼쪽으로 밀고, 오른쪽 묶음은 그 옆에 */
+.header-search {
+  margin-left: auto;
+}
+
+.header-search + .header-user {
+  margin-left: 0;
+}
+
 @media (max-width: 640px) {
+  /* 검색창이 숨겨지므로 오른쪽 묶음이 다시 오른쪽 끝으로 */
+  .header-search + .header-user {
+    margin-left: auto;
+  }
+
   .header-inner {
     gap: var(--space-3);
   }

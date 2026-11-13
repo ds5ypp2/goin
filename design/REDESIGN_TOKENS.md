@@ -17,7 +17,7 @@
 | `--color-bg-hover` | `#EDF0F4` | `#2A3546` | 아이콘 버튼·보조 버튼 hover |
 | `--color-text` | `#11151C` | `#EDF0F5` | 기본 글자 |
 | `--color-text-secondary` | `#525C6E` | `#A7B1C1` | 보조 글자 (메뉴, 표 머리, 안내문, 코드명) |
-| `--color-text-muted` | `#525C6E` | `#A7B1C1` | **secondary와 하나로 합침** (같은 값, 코드에서 점차 secondary로 교체 후 삭제) |
+| `--color-text-muted` | `#525C6E` | `#A7B1C1` | ✅ **secondary와 합침 완료 — 변수 삭제** (2026-11-13, 코드에서 모두 `--color-text-secondary`로 교체) |
 | `--color-text-inverse` | `#FFFFFF` | `#11151C` | 어두운 바탕 위 글자 (지금 미사용 유지) |
 | `--color-border` | `#DCE1E8` | `#334052` | 카드 테두리, 상단 바 아래줄, 카드 머리 아래줄 |
 | `--color-border-light` | `#E9EDF2` | `#2A3442` | 표 줄 사이, 목록 줄 사이 |

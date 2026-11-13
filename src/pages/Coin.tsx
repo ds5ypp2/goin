@@ -4,11 +4,12 @@
    - 정렬: 표의 제목(헤더)을 누르면 정렬, 한 번 더 누르면 방향 반대로
    - 줄을 누르면 상세 페이지(/coin/:market)로 이동
    - 선호관리: 맨 앞 ☆/★ 버튼으로 추가·삭제 (비로그인 → 로그인 페이지), "★ 선호만 보기" 체크(로그인 시)
-     /coin?fav=1 로 들어오면 처음부터 "선호만 보기"가 켜진 상태 (메인 "선호 코인 전체 보기" 링크용) */
+     /coin?fav=1 로 들어오면 처음부터 "선호만 보기"가 켜진 상태 (메인 "선호 코인 전체 보기" 링크용)
+   - 페이지 나누기: 50개씩 (MUI Pagination, 2026-11-13). 검색어·정렬·선호만 보기를 바꾸면 1페이지로 */
 
-import { useMemo, useState, type MouseEvent } from "react"
+import { useMemo, useRef, useState, type MouseEvent } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { Tooltip } from "@mui/material" // MUI
+import { Pagination, Tooltip } from "@mui/material" // MUI (Pagination = 아래 페이지 번호)
 import { useCoins } from "../hooks/useCoins"
 import { useAuth } from "../hooks/useAuth"
 import { useFavorites } from "../hooks/useFavorites"
@@ -18,6 +19,8 @@ import Amount from "../components/Amount"
 import UnitGuide from "../components/UnitGuide"
 import Icon from "../components/Icon"
 import "./Coin.css"
+
+const PAGE_SIZE = 50 // 한 페이지에 보여 줄 코인 수
 
 type SortKey = "name" | "price" | "changeRate" | "tradePrice24h"
 
@@ -65,6 +68,23 @@ function Coin() {
     // sort는 원본 배열을 바꾸므로 filter 결과(새 배열)에만 사용
     return filtered.sort((a, b) => (sortDesc ? compare(b, a) : compare(a, b)))
   }, [coins, search, sortKey, sortDesc, showOnlyFavorites, favoriteMarkets])
+
+  // ---------- 페이지 나누기 ----------
+  // "어떤 조건(검색·정렬·선호만 보기)일 때의 페이지인지"를 함께 저장
+  //   → 조건이 바뀌면 저장된 조건과 달라지므로 자동으로 1페이지 (effect 로 page 를 되돌리지 않아도 됨)
+  const filterKey = [search, sortKey, sortDesc, showOnlyFavorites].join("|")
+  const [pageState, setPageState] = useState({ key: filterKey, page: 1 })
+  const totalPages = Math.max(1, Math.ceil(visibleCoins.length / PAGE_SIZE))
+  // 선호를 빼서 개수가 줄면 마지막 페이지보다 뒤가 될 수 있음 → 마지막 페이지로
+  const page = Math.min(pageState.key === filterKey ? pageState.page : 1, totalPages)
+  const pageCoins = visibleCoins.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const listRef = useRef<HTMLElement>(null)
+
+  function changePage(next: number) {
+    setPageState({ key: filterKey, page: next })
+    // 아래쪽 페이지 번호를 눌렀으므로 표 맨 위로 스크롤
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
 
   function handleSort(key: SortKey) {
     if (key === sortKey) {
@@ -134,7 +154,7 @@ function Coin() {
 
       <UnitGuide />
 
-      <section className="card">
+      <section className="card" ref={listRef}>
         <div className="card-head">
           <h2 className="title-md">{listTitle}</h2>
           <span className="text-sub num">{countText}</span>
@@ -197,7 +217,7 @@ function Coin() {
                 </tr>
               </thead>
               <tbody>
-                {visibleCoins.map((c) => {
+                {pageCoins.map((c) => {
                   const fav = isFavorite(c.market)
                   return (
                     <tr key={c.market} className="coin-row" onClick={() => navigate(`/coin/${c.market}`)}>
@@ -243,6 +263,23 @@ function Coin() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* 페이지 번호 (MUI Pagination). 한 페이지로 다 들어가면 숨김 */}
+        {!loading && !error && totalPages > 1 && (
+          <div className="card-foot coin-pages">
+            <span className="text-sub num">
+              {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleCoins.length)} / {visibleCoins.length}개
+            </span>
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={(_e, next) => changePage(next)}
+              shape="rounded"
+              siblingCount={1}
+              aria-label="코인 목록 페이지"
+            />
           </div>
         )}
 

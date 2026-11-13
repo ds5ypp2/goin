@@ -1,0 +1,67 @@
+/* 상단 바 코인 검색 (자동완성) 스타일
+   ※ 이 컴포넌트에서 MUI로 처리하는 부분
+     - 후보 목록 펼치기·키보드 ↑↓/Enter·화면 낭독기 연결: @mui/material 의 Autocomplete
+         → 후보 목록 상자 모양(배경·테두리·그림자·선택 줄 색) = src/styles/muiTheme.ts 의 MuiAutocomplete
+   입력창 모양·후보 한 줄 안의 배치는 이 파일 (값은 tokens.css 변수, 코인 목록 검색창 .coin-search 와 같은 모양) */
+
+.header-search {
+  flex: 0 1 260px; /* 남는 공간이 있으면 260px 까지, 좁으면 줄어듦 */
+  min-width: 160px;
+}
+
+.header-search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.header-search-box:focus-within {
+  border-color: var(--color-primary);
+}
+
+.header-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+/* 후보 한 줄: 이름(+심볼) 왼쪽, 등락 알약 오른쪽 */
+.header-search-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.header-search-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-weight-semibold);
+}
+
+.header-search-name small {
+  margin-left: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+/* 좁은 화면: 상단 바 공간이 부족해 숨김 (코인 목록 화면의 검색창 사용) */
+@media (max-width: 640px) {
+  .header-search {
+    display: none;
+  }
+}

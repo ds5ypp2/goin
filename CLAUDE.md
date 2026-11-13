@@ -11,7 +11,7 @@
 - 스타일 규칙 (사용자 결정):
   - **디자인은 CSS가 기본** (컴포넌트마다 `이름.css` 파일, 전체 공통은 `src/App.css`를 `main.tsx`에서 import)
   - **MUI(`@mui/material`, `@mui/icons-material`)는 꼭 필요한 경우만** (아이콘, Tooltip, Tabs 같은 기능성 컴포넌트)
-    - 현재 사용처: Header(전원 아이콘·달/해 화면 모드 아이콘·Tooltip), Login(Tabs), Coin·CoinDetail(☆ Tooltip), ConfirmDialog(Dialog). 모양용 MUI(아이콘 교체·Skeleton 등)는 디자인 후 결정 → `design/README.md` 5-6번
+    - 현재 사용처: Header(전원 아이콘·달/해 화면 모드 아이콘·Tooltip), Login(Tabs), Coin·CoinDetail(☆ Tooltip), ConfirmDialog(Dialog), **Sparkline(`@mui/x-charts` SparkLineChart + 말풍선), CoinChartView(`LineChart`, 상세 큰 차트), NotifyProvider(Snackbar — alert() 대신), HeaderSearch(Autocomplete), Coin(Pagination)** (모두 2026-11-13). 모양용 MUI(아이콘 교체·Skeleton 등)는 디자인 후 결정 → `design/README.md` 5-6번
   - MUI를 쓴 컴포넌트는 **CSS 파일 맨 위 주석에 "MUI로 처리하는 부분"을 적어 둘 것**, tsx의 MUI import 줄에도 `// MUI` 주석
   - **색·글꼴·크기 값은 `src/styles/tokens.css`(CSS 변수)에만 적는다.** 글자 크기도 `--font-size-*` 변수 사용 (2026-11-12 정리) 컴포넌트 CSS에서는 `var(--color-rise)`처럼 변수만 사용 (색 코드 직접 쓰기 금지). 새 값이 필요하면 tokens.css에 변수를 추가
   - **MUI 모양은 `src/styles/muiTheme.ts`에서만 조정**하고, 값은 tokens.css 변수를 `var()`로 참조 → 디자인 가이드가 나오면 tokens.css만 고치면 전체(MUI 포함) 반영
@@ -24,6 +24,8 @@
   - 백엔드(server 폴더): `npm run dev` (4000, 파일 저장 시 자동 재시작) / `npm run typecheck`
   - **개발 시 터미널 2개로 프론트·백엔드 둘 다 실행**해야 함. 프론트의 `/api/...` 요청은 `vite.config.ts`의 proxy가 4000번으로 전달
   - 처음 받은 컴퓨터에서는 goin 폴더와 server 폴더 각각 `npm install` 필요 + `server/.env` 옮기기 → **자세한 순서는 `SETUP.md`**
+- AI: **Claude API** (`server/src/ai.ts`). 키 `ANTHROPIC_API_KEY`, 모델 `AI_MODEL`(기본 `claude-sonnet-5-5`) — 둘 다 `server/.env`
+  - **모델 바꾸는 법 = `SETUP.md` 5-1** (`.env`의 `AI_MODEL` 수정 → 서버 다시 켜기). 기본값을 바꾸려면 `ai.ts`의 `AI_MODEL` 한 줄
 
 ## 작업 규칙 (사용자 요청 — 다른 AI도 반드시 지킬 것)
 
@@ -70,12 +72,12 @@ AI 상담
 4. **메인의 등락률 상·하위 3개는 로그인 여부에 따라 표시 수준이 다름**: 하나의 컴포넌트에 `compact` props로 전환 (예: `<TopMovers compact={!!user} />`)
    - 로그아웃 시(자세히): 코인 이름, 현재가, 등락률 / 등락 금액(▲▼), 거래대금
    - 로그인 시(간단히): 코인 이름 + 등락률(▲▼)만. 남는 공간에 선호 코인·AI 시장요약
-   - 📝 **보류 메모**: "작은 시세 그래프(스파크라인)"를 자세히 표시에 넣을지는 **디자인을 보고 나중에 결정**하기로 함
+   - ✅ **스파크라인(최근 24시간 작은 선 그래프)** — 2026-11-13 사용자 결정으로 추가. 처음엔 SVG 직접(이름 오른쪽 작게) → 사용자 요청으로 **MUI X Charts `SparkLineChart`로 교체, 각 줄의 이름·등락률 아래에 넓고 크게**(높이 56px, 면 채우기, 마우스를 올리면 시각·가격). 자세히·간단히 모두, 색 = 상승 빨강/하락 파랑 (`Sparkline.tsx`, `useSparklines.ts`, 서버 `/api/coins/sparklines`)
 5. **선호관리(★)** — ✅ 6단계에서 구현 완료. 로그인 필수(서버 `/api/favorites`, 회원별)
    - 코인 목록: 맨 앞 ☆/★ 열(누르면 추가·삭제, 줄 클릭 이동과 분리) + "★ 선호만 보기 (개수)" 체크(로그인 시만 보임)
    - 코인 상세: ☆/★ 버튼으로 추가·삭제
    - 메인: 로그인 시 "선호 코인" 구역에 이름·현재가·등락률 간단히 (`FavoriteCoins`), 없으면 코인 목록으로 안내
-     - **메인에는 최대 6개만** (2열×3줄, 추가한 순서 앞에서부터, 사용자 요청). 더 많으면 "전체 n개 보기 →" = `/coin?fav=1`(선호만 보기 켜진 목록). 개수는 `FavoriteCoins.tsx`의 `HOME_LIMIT`
+     - **메인에는 최대 6개만** (3열×2줄). 순서는 제목 옆 **[최근 추가 순 | 등락률 순] 버튼**으로 전환 → 그 순서의 앞 6개 (사용자 결정 2026-11-13, 고른 순서는 localStorage `goin.favSort`). 더 많으면 "전체 n개 보기 →" = `/coin?fav=1`(선호만 보기 켜진 목록). 개수는 `FavoriteCoins.tsx`의 `HOME_LIMIT`
    - 비로그인 상태에서 ☆를 누르면 `/login`으로 이동(`state.from`으로 로그인 후 복귀)
 6. **시세 색 관례**: 상승 = 빨강, 하락 = 파랑 (국내 거래소 관례). 업비트 `change` 값(RISE/FALL/EVEN)을 그대로 CSS 클래스명으로 사용
 7. **코인 상세 → AI상담 연결**: `/ai?market=KRW-BTC`처럼 쿼리 문자열로 코인을 넘김. (state가 아니라 쿼리를 쓴 이유: RequireAuth가 로그인 페이지로 보냈다가 돌아올 때도 주소에 남아 있음)
@@ -88,7 +90,7 @@ AI 상담
      → 첫 메시지 전송 시 대화 저장, 주소를 /ai/대화번호 로 교체 (?market= 제거 → 새로고침해도 중복 생성 X)
      → 기록 목록에 제목 "비트코인에 대하여"로 표시
    ```
-   - ✅ **7단계에서 가짜 AI로 구현 완료** (아래 "7단계 (1)" 작업 기록)
+   - ✅ **7단계에서 가짜 AI로 구현 → 2026-11-13 진짜 AI(Claude) 연결 완료** (아래 "7단계 (1)", "7단계 (2)" 작업 기록)
    - **대화 제목 변경 기능** 넣기 (어려우면 제외 가능하다고 사용자가 허용. 서버에 제목 수정 API 하나면 되므로 구현 권장)
    - AI상담 화면 전체에 경고 문구 상시 표시: **"기록이 오래되거나 많은 경우 지워질 수 있어요"** (코인이 많아지면 AI가 모든 대화를 기억하기 어렵기 때문)
    - 기존 "투자 판단의 책임은 본인에게 있습니다" 고지도 함께
@@ -97,8 +99,8 @@ AI 상담
    - 📝 **디자인 단계에서 고칠 것 (사용자 메모 — 지금 코드는 고치지 않음, 디자인 HTML 에서 수정)**
      1. AI 상담: 대화를 처음 시작할 때 왼쪽 **"＋ 새 대화" 버튼**과 오른쪽 **제목 "새 대화"** 가 같은 말이라 헷갈림 (2026-11-12 사용자 지적)
         - 관련 코드: `src/pages/AiChat.tsx`(버튼 `.ai-new-btn`), `src/components/ChatPanel.tsx`(제목 `.chat-title` — 새 대화일 때 "새 대화" / "○○ 새 대화")
-     2. 메인 선호 코인 6개 기준(추가 순 / 최근 추가 / 등락률 순) — 사용자 답변 대기 중이었음
-     3. 스파크라인(작은 시세 그래프) 넣을지 — 설계 결정 4번 보류 메모
+     2. ✅ 메인 선호 코인 6개 기준 → **[최근 추가 순 | 등락률 순] 전환 버튼** (2026-11-13 결정·반영)
+     3. ✅ 스파크라인 → 메인 상·하위 6개에 추가 (2026-11-13, MUI SparkLineChart, 24시간, 줄 아래 넓게)
 10. **공통 하단 바(푸터)**: 투자 책임 고지·시세 출처는 `Footer.tsx` 한 곳에만 둔다 (페이지마다 따로 쓰지 않음). 상단 바와 같이 `RootLayout`에 포함 → 상단 바가 있는 모든 페이지에 표시. AI 상담 전용 경고는 7단계에서 AI 화면에 별도 표시
 11. **큰 금액 단위 = 영어 축약** (K/M/B/T, 예: `75.3B`, `546M`). `utils/format.ts`의 `formatTradePrice` 한 곳에서 관리 → 단위를 바꾸려면 이 함수만 수정. 화면에 "백만" 같은 단위를 직접 쓰지 말 것
     - **단위 글자도 한 곳에서 관리**: `format.ts`의 `UNIT` 상수(`price: "KRW"`, `rate: "%"`, 축약 단위 설명). 화면에 "KRW"를 직접 쓰지 말고 `UNIT.price` 사용
@@ -167,7 +169,7 @@ src/
 ├─ App.css               # 전체 공통 스타일 (body·포커스·.num 숫자 글꼴) + ★ 공통 부품: .page-head·.eyebrow·.page-title·.page-meta·.live / .card·.card-head·.card-foot / .pill(RISE·FALL·EVEN) / .state·.state-icon / .sk(로딩) / .btn(is-primary·is-secondary·is-danger·is-ghost·is-small·is-full) / .note(is-ok·is-warning·is-error) / .tag·.link-more·.text-sub·.text-fine·.title-md·.title-sm·.select-box·.sr-only
 ├─ App.tsx               # 라우트 정의만 담당
 ├─ styles/               # ★ 디자인 값 모음 (디자인 가이드 적용 시 여기만 수정)
-│  ├─ tokens.css         # CSS 변수 (리디자인 확정값): 글꼴(IBM Plex Sans KR / Mono)·글자 크기 8단계(+hero)·굵기·줄 간격·여백 --space-*·모서리 4종·폭·색·그림자 + MUI 전용(--mui-*) + 다크 모드 색 묶음([data-theme="dark"]). 모바일(640px) 상단 바·여백 값도 여기
+│  ├─ tokens.css         # CSS 변수 (리디자인 확정값): 글꼴(IBM Plex Sans KR / Mono)·글자 크기 8단계(+hero·hero-mobile·icon)·굵기·줄 간격·여백 --space-*·모서리 4종·폭·색·그림자 + MUI 전용(--mui-*) + 다크 모드 색 묶음([data-theme="dark"]). 모바일(640px) 상단 바·여백 값도 여기
 │  └─ muiTheme.ts        # MUI 테마: Tooltip·Tabs 스타일을 tokens.css 변수로 덮어씀
 ├─ layouts/
 │  └─ RootLayout.tsx     # <Header /> + <main><Outlet /></main> + <Footer /> (+ RootLayout.css: 푸터를 화면 맨 아래로 + 페이지 폭 틀 .page / .page.narrow)
@@ -178,9 +180,14 @@ src/
 │  ├─ Amount.tsx         # 금액 표시 + 단위. KRW 표시 여부는 format.ts 의 SHOW_PRICE_UNIT(현재 false), 코인 심볼 단위는 항상 표시 (+ Amount.css)
 │  ├─ Icon.tsx           # 선 아이콘 모음 (리디자인 캔버스와 같은 SVG): search·star·star-filled·alert·arrow-*·filter·chat·plus·clock·check. 색 = 글자색
 │  ├─ UnitGuide.tsx      # 단위·뜻 안내 둥근 칩 (가격 KRW, 현재가=1개 가격, 전일대비, 거래대금=24H 총액 K/M/B/T) (+ UnitGuide.css)
-│  ├─ FavoriteCoins.tsx  # 메인 "선호 코인" 구역: 이름·현재가·등락률, 최대 6개(HOME_LIMIT) + 전체 보기 링크, 없으면 안내 (+ FavoriteCoins.css)
-│  ├─ TopMovers.tsx      # 등락률 상·하위 3개 카드, compact props 로 자세히/간단히 (+ TopMovers.css)
+│  ├─ FavoriteCoins.tsx  # 메인 "선호 코인" 구역: 이름·현재가·등락률, [최근 추가 순 | 등락률 순] 전환 버튼 + 앞 6개(HOME_LIMIT) + 전체 보기 링크, 없으면 안내 (+ FavoriteCoins.css)
+│  ├─ TopMovers.tsx      # 등락률 상·하위 3개 카드, compact props 로 자세히/간단히, 각 줄 아래 24시간 그래프 (+ TopMovers.css)
+│  ├─ Sparkline.tsx      # 24시간 그래프 상자: 높이 = --sparkline-height, 데이터 없으면 회색 상자, 그림은 React.lazy 로 나중에 불러옴 (+ Sparkline.css)
+│  ├─ SparklineChart.tsx # 그래프 그림 = MUI SparkLineChart (면 채우기·마우스 오버 시각·가격). 색 = --color-rise/-fall, 세로축 = 최저~최고가. 별도 파일로 분리돼 따로 받아짐
 │  ├─ MarketSummary.tsx  # 메인 "AI 금일 시장요약" 구역: GET /api/ai/summary (+ MarketSummary.css)
+│  ├─ CoinChart.tsx      # 코인 상세 큰 시세 차트 카드: [1일|1주|1개월](.seg), 기간 등락 알약, 그림은 lazy (+ CoinChart.css)
+│  ├─ CoinChartView.tsx  # 큰 차트 그림 = MUI LineChart (축·보조선·면·마우스 오버 시각·가격). 별도 파일로 분리
+│  ├─ HeaderSearch.tsx   # 상단 바 코인 검색 = MUI Autocomplete (한글·영어·심볼, 정확도→거래대금 순 8개, Enter 로 상세). 640px 이하 숨김 (+ HeaderSearch.css)
 │  ├─ ConfirmDialog.tsx  # 확인 창 (MUI Dialog, 브라우저 confirm() 대신) — AI 대화 삭제에서 사용 (+ ConfirmDialog.css)
 │  ├─ ChatPanel.tsx      # AI 상담 대화창: 대화 불러오기·질문 보내기·새 대화/이어가기 선택·제목 변경·삭제 (+ ChatPanel.css)
 │  └─ RequireAuth.tsx    # 로그인 검사 "문지기": 확인 중이면 대기, 비로그인 → /login (state.from), 로그인 → <Outlet />
@@ -188,16 +195,21 @@ src/
 │  ├─ authContext.ts     # 로그인 보관함 정의: User·AuthValue 타입 + createContext
 │  ├─ AuthProvider.tsx   # 보관함에 값 채우기: 처음에 /api/auth/me 확인, login·signup·logout (main.tsx 에서 앱 전체 감쌈)
 │  ├─ favoritesContext.ts # 선호 코인 보관함 정의 (markets, isFavorite, toggleFavorite)
+│  ├─ notifyContext.ts   # 화면 아래 알림 보관함 정의 (notify(message, kind))
+│  ├─ NotifyProvider.tsx # MUI Snackbar 로 알림 표시 (4초 뒤 자동 닫힘) — alert() 대신. main.tsx 에서 가장 바깥쪽 (+ NotifyProvider.css)
 │  └─ FavoritesProvider.tsx # 로그인 회원의 선호 목록을 서버에서 가져옴, 토글은 화면 먼저 반영 후 서버 저장(실패 시 되돌림)
 ├─ hooks/
 │  ├─ useCoins.ts        # GET /api/coins 를 5초마다 가져오는 커스텀 훅 (목록·메인에서 재사용)
+│  ├─ useCandles.ts      # GET /api/coins/:market/candles?range= 를 코인·기간이 바뀔 때 + 1분마다 (상세 큰 차트)
+│  ├─ useNotify.ts       # const notify = useNotify(); notify("실패했어요")
+│  ├─ useSparklines.ts   # GET /api/coins/sparklines?markets=... 를 코인 목록이 바뀔 때 + 1분마다 (메인 상·하위 그래프)
 │  ├─ useCoinDetail.ts   # GET /api/coins/:market 을 5초마다 가져옴, 404면 notFound + 폴링 중단
 │  ├─ useAuth.ts         # const { user, checking, login, signup, logout } = useAuth()
 │  ├─ useFavorites.ts    # const { markets, isFavorite, toggleFavorite } = useFavorites()
 │  ├─ useColorMode.ts    # 화면 모드(밝게/어둡게): html data-theme 바꾸기 + localStorage goin.theme 저장 (Header 의 달/해 버튼)
 │  └─ useMinTradePrice.ts # 메인 상·하위 최소 거래대금 (기본 10억). 비로그인 = localStorage, 로그인 = 서버 /api/settings
 ├─ types/
-│  ├─ coin.ts            # Coin, CoinDetail 타입 (server/src/upbit.ts 의 타입과 모양을 맞출 것)
+│  ├─ coin.ts            # Coin, CoinDetail, Sparklines 타입 (server/src/upbit.ts 의 타입과 모양을 맞출 것)
 │  └─ ai.ts              # Conversation, ChatMessage, AiUsage, MarketSummary 타입 (server/src/store/conversations.ts 와 맞출 것)
 ├─ utils/
 │  ├─ format.ts          # 가격·등락률·거래대금(영어 축약 K/M/B) 표시 형식, ▲▼ 기호
@@ -213,7 +225,7 @@ src/
 server/                   # 백엔드 (별도 package.json)
 ├─ package.json          # dev/start 는 --env-file-if-exists=.env 로 .env 자동 읽기 (없어도 실행됨). overrides 로 하위 패키지의 옛 mysql2 를 최신으로 통일(취약점 0)
 ├─ tsconfig.json         # 타입 검사용 (실행은 node 가 직접)
-├─ .env.example          # 환경 변수 견본 (PORT, DB_*, SESSION_SECRET). 새 컴퓨터에서는 복사해서 .env 로 만들고 값 채움
+├─ .env.example          # 환경 변수 견본 (PORT, DB_*, SESSION_SECRET, ANTHROPIC_API_KEY, AI_MODEL). 새 컴퓨터에서는 복사해서 .env 로 만들고 값 채움
 ├─ .env                  # 실제 값 (git 제외): KANU 접속 정보 + DB_NAME=goin + goin용 SESSION_SECRET
 └─ src/
    ├─ index.ts           # Express 서버: JSON 읽기, 세션(goin_sessions), 라우트 연결, 오류 처리기, 시작 시 DB 연결 확인
@@ -221,7 +233,7 @@ server/                   # 백엔드 (별도 package.json)
    ├─ upbit.ts           # 업비트 호출 + 화면용 데이터로 변환 + 캐시
    ├─ auth.ts            # /api/auth/... 회원가입·로그인·로그아웃·내 정보 (bcrypt 암호화, 세션) + requireLogin(로그인 필수 검사)
    ├─ me.ts              # /api/favorites, /api/settings — 로그인한 "나"의 데이터 (모두 로그인 필수)
-   ├─ ai.ts              # ★ AI 담당: askAi()·writeMarketSummary() — 지금은 가짜 AI. 진짜 AI(OpenAI)로 바꿀 때 이 파일만 수정. SYSTEM_PROMPT(투자 권유 금지), AI_MODEL
+   ├─ ai.ts              # ★ AI 담당: askAi()·writeMarketSummary() = Claude API(@anthropic-ai/sdk). 모델 AI_MODEL(기본 claude-sonnet-5-5), effort low, 거절 시 자동 대체 모델(fallbacks). SYSTEM_PROMPT(투자 권유 금지·마크다운 금지). 키 없으면 테스트 답변
    ├─ aiRoutes.ts        # /api/ai/... 대화·질문·제목 변경·삭제·횟수·시장요약 (로그인 필수). AI_DAILY_LIMIT=20, AI_CONTEXT_MESSAGES=20
    └─ store/             # 저장 코드 (SQL). 저장 방법이 바뀌면 이 폴더만 수정
       ├─ users.ts        # 회원 찾기·만들기 (goin_users)
@@ -248,7 +260,7 @@ database/                 # 별도 DB 서버에 올릴 파일 모음
 └─ seed/                 # (선택) 개발용 샘플 데이터
 ```
 
-AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결은 OpenAI 결제 수단·키 준비 후 `ai.ts`만 수정.
+AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`의 `ANTHROPIC_API_KEY`)로 동작합니다 (2026-11-13 연결). 키가 없으면 테스트 답변.
 
 ## 라우트 (현재 App.tsx 기준)
 
@@ -275,6 +287,8 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 |---|---|---|
 | `GET /api/health` | `{ ok: true }` | - |
 | `GET /api/coins` | `Coin[]` (원화 코인 전체, 약 300개) | 502: 업비트 요청 실패 |
+| `GET /api/coins/sparklines?markets=KRW-BTC,KRW-ETH` | `{ "KRW-BTC": [{ time, price } 24개], ... }` 최근 24시간(1시간 캔들 시작 시각(한국)·종가, 옛날→지금). 없는 코인·실패한 코인은 빠짐 | 400: 코인 0개·11개 이상·형식 오류 / 502 |
+| `GET /api/coins/:market/candles?range=1d|1w|1m` | `[{ time, price }, …]` 옛날→지금. 1d = 10분×144, 1w = 1시간×168, 1m = 하루×30 | 400: 형식·기간 오류 / 404: 없는 코인 / 502 |
 | `GET /api/coins/:market` | `CoinDetail` (Coin + 시가·고가·저가·전일종가·52주 최고/최저) | 400: 형식 오류 / 404: 없는 코인 / 502: 업비트 실패 |
 | `POST /api/auth/signup` `{email, nickname, password}` | 201 `{id, email, nickname}` (자동 로그인 X) | 400: 형식(아이디 이메일·닉네임 2~20자·비밀번호 8자+) / 409: 이미 가입된 아이디 |
 | `POST /api/auth/login` `{email, password}` | 200 `{id, email, nickname}` + 세션 쿠키 `goin.sid` | 400: 빈 값 / 401: 아이디 또는 비밀번호 틀림 (어느 쪽인지 구분 안 함) |
@@ -286,11 +300,11 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 | `GET /api/settings` 🔒 | `{ minTradePrice: number \| null }` (null = 저장한 적 없음) | 401 |
 | `PUT /api/settings` 🔒 `{minTradePrice}` | `{ minTradePrice }` | 400: 허용 값(0/1억/10억/100억) 아님 / 401 |
 | `GET /api/ai/usage` 🔒 | `{ used, limit }` 오늘 질문 횟수 | 401 |
-| `GET /api/ai/summary` 🔒 | `{ date, content, createdAt }` 금일 시장요약 (한국 날짜당 1번 생성 후 재사용) | 502: 시세 실패 |
+| `GET /api/ai/summary` 🔒 | `{ date, content, createdAt }` 금일 시장요약 (한국 날짜당 1번 생성 후 재사용) | 502: 시세·AI 실패 |
 | `GET /api/ai/conversations` 🔒 | `Conversation[]` 최근 대화 순 | 401 |
 | `POST /api/ai/conversations` 🔒 `{market?, content}` | 201 `{conversation, messages}` 새 대화 + 첫 질문·답변. 제목 = "코인이름에 대하여" 또는 첫 질문 앞 30자 | 400 / 429: 오늘 20번 초과 |
 | `GET /api/ai/conversations/:id` 🔒 | `{conversation, messages}` | 404: 없음(남의 대화 포함) |
-| `POST /api/ai/conversations/:id/messages` 🔒 `{content}` | `{conversation, messages:[질문,답변], used}` | 400 / 404 / 429 |
+| `POST /api/ai/conversations/:id/messages` 🔒 `{content}` | `{conversation, messages:[질문,답변], used}` | 400 / 404 / 429 / 502: AI 실패(질문 되돌림·횟수 차감 없음) |
 | `PATCH /api/ai/conversations/:id` 🔒 `{title}` | `Conversation` | 400: 1~50자 / 404 |
 | `DELETE /api/ai/conversations/:id` 🔒 | 204 | 404 |
 | (공통) | | 깨진 JSON → 400 / 예상 못 한 오류 → 500 (원인은 서버 터미널에만) |
@@ -354,6 +368,29 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
   - `node --env-file-if-exists=.env`: Node가 실행될 때 `.env`를 읽어 `process.env`에 넣어 줌 (파일이 없으면 건너뜀)
 - **DB 연결 구조 (✅ 연결 완료, 아래 6번)**: 브라우저 → 우리 서버 → DB 서버. 브라우저가 DB에 직접 붙으면 DB 비밀번호가 노출되므로 반드시 서버를 거침
 
+### 4-1. 스파크라인 API (upbit.ts getSparklines, 2026-11-13)
+```
+[TopMovers] 상·하위 6개 코인 코드 → useSparklines → GET /api/coins/sparklines?markets=KRW-A,KRW-B,...
+   ▼
+[index.ts] ?markets= 를 쉼표로 나눔 → 대문자·중복 제거 → 1~10개·형식 검사(아니면 400)
+   ▼
+[upbit.ts getSparklines] 코인마다 1분 캐시 확인 → 없으면 업비트 캔들 API
+   GET /v1/candles/minutes/60?market=KRW-A&count=24   (1시간 캔들 24개 = 최근 24시간)
+   → { time: 캔들 시각(한국), price: 종가 } 로 바꿔 뒤집기(업비트는 최근 것부터 줌) → [옛날 … 지금]
+```
+- **라우트 순서가 중요**: `/api/coins/sparklines`를 `/api/coins/:market`보다 **먼저** 등록. 반대면 Express 가 "sparklines"를 코인 코드로 보고 상세 라우트로 보냄
+- **쿼리 문자열**: 주소의 `?markets=...` 부분은 `req.query.markets`로 꺼냄 (`:market` 같은 주소 자리값은 `req.params`)
+- **캔들 API 는 한 번에 코인 1개** → 코인별로 요청하되 **한 개씩 차례로**(for + await). 한꺼번에 보내면 업비트 초당 요청 제한에 걸릴 수 있음
+- **Promise 를 캐시**: 결과가 아니라 "진행 중인 요청" 자체를 저장 → 같은 코인을 동시에 여러 명이 요청해도 업비트에는 1번만 물어봄. 실패하면 캐시에서 지움
+- **일부 실패는 빼고 응답**: 그래프는 보조 정보라 한 코인이 실패해도 나머지는 보여 줌 (화면은 그 칸만 빈칸)
+- 프론트 `useSparklines`는 1분마다만 갱신 (1시간 단위 그래프라 5초 폴링 불필요), 결과에 "어느 코인 목록의 결과인지(key)"를 같이 저장 (`useCoinDetail`과 같은 방식)
+
+### 4-2. 상세 큰 차트 API (upbit.ts getCandles, 2026-11-13)
+- `GET /api/coins/KRW-BTC/candles?range=1w` → 기간표 `CHART_RANGES`에서 캔들 크기·개수·캐시 시간을 꺼냄 (1d: 10분×144·1분 / 1w: 1시간×168·5분 / 1m: 하루×30·10분)
+- 스파크라인과 **같은 캔들 함수(`fetchCandles`)·같은 Promise 캐시 방식**. 캐시 열쇠는 "코인:기간"(`KRW-BTC:1w`)
+- **화이트리스트 검사**: `range`가 1d/1w/1m 중 하나인지(`isChartRange`) 확인 → 아무 값이나 업비트 주소에 섞이지 않게
+- 주소 끝이 `/candles`라 `/api/coins/:market`과 겹치지 않음 (스파크라인처럼 순서를 신경 쓸 필요 없음)
+
 ### 5. 로그인은 어떻게 동작하나 (auth.ts)
 ```
 [회원가입] 화면 → POST /api/auth/signup {email, nickname, password}
@@ -372,7 +409,7 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
   - `sameSite: "lax"`: 다른 사이트에서 몰래 보낸 요청에는 쿠키를 안 붙임
   - `regenerate`: 로그인 순간 번호표를 새로 발급 (로그인 전 번호표를 훔친 사람이 그대로 쓰는 것 방지)
   - 세션 장부는 DB의 `goin_sessions` 표에 있음 → 서버를 껐다 켜도 로그인 유지 (처음엔 서버 메모리라 재시작하면 모두 로그아웃됐음)
-- **비밀번호는 관리자도 볼 수 없음**: DB에는 해시만 있으므로 "비밀번호 찾기"는 불가능, "재설정/변경"만 가능 (변경 기능은 보류 — 사용자 결정 대기)
+- **비밀번호는 관리자도 볼 수 없음**: DB에는 해시만 있으므로 "비밀번호 찾기"는 불가능, "재설정/변경"만 가능 (**변경 기능은 만들지 않기로 결정** — 사용자, 2026-11-13)
 - **401 메시지를 하나로 통일한 이유**: "없는 아이디"와 "비밀번호 틀림"을 구분해 알려 주면, 남이 어떤 이메일이 가입돼 있는지 캐낼 수 있음
 - **화면 검사 + 서버 검사 둘 다 하는 이유**: 화면 검사는 사용자 편의(바로 안내), 서버 검사는 보안(화면을 거치지 않고 직접 요청을 보낼 수 있으므로)
 - **저장소 층(store/)**: "어떻게 저장하는지"를 한 폴더에 가둬 둠. `auth.ts`는 `createUser()`만 부르고, 그게 JSON 파일인지 MySQL인지 모름 → 저장 방식을 바꿔도 `auth.ts`는 그대로
@@ -406,24 +443,31 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 - **PUT / DELETE 를 "여러 번 해도 결과가 같게"**: 이미 있는 코인을 다시 추가해도, 없는 코인을 삭제해도 성공 → 버튼을 두 번 눌러도 오류 없음 (이런 성질을 "멱등성"이라고 함)
 - **입력값 검사**: 선호 코인은 실제로 있는 원화 마켓인지(`isKrwMarket`), 설정 값은 허용 목록(0/1억/10억/100억)에 있는지 확인 후 저장
 
-### 8. AI 상담 (ai.ts, aiRoutes.ts) — 지금은 가짜 AI
+### 8. AI 상담 (ai.ts, aiRoutes.ts) — Claude API (2026-11-13 연결)
 ```
 [ChatPanel] 질문 보내기 → POST /api/ai/conversations/3/messages {content}
    ▼
 [aiRoutes.ts] requireLogin → 질문 글자 검사(1~1000자) → 오늘 횟수 확인(20번 넘으면 429)
    → 질문 저장(goin_messages) → 최근 메시지 20개 꺼냄 → 코인 대화면 지금 시세(upbit.ts)도 준비
    ▼
-[ai.ts] askAi(최근 메시지, 시세) → 답변 글자          ← 지금은 가짜, 나중에 OpenAI 호출로 교체
+[ai.ts] askAi(최근 메시지, 시세) → Claude API(client.beta.messages.create) → 답변 글자
+   (실패하면 aiRoutes 가 방금 저장한 질문을 지우고 502 — 횟수는 안 늘어남)
    ▼
 [aiRoutes.ts] 답변 저장 → 오늘 횟수 +1(goin_ai_usage) → 응답 { messages: [질문, 답변] }
 ```
-- **왜 AI 를 서버에서 부르나**: API 키(돈이 나가는 출입증)를 브라우저에 두면 누구나 훔쳐 쓸 수 있음 → 키는 `server/.env`(OPENAI_API_KEY)에만
+- **왜 AI 를 서버에서 부르나**: API 키(돈이 나가는 출입증)를 브라우저에 두면 누구나 훔쳐 쓸 수 있음 → 키는 `server/.env`(ANTHROPIC_API_KEY)에만
 - **AI 는 기억이 없음**: 매번 이전 대화를 같이 보내야 함 → 길어질수록 비용 증가 → **최근 20개만** 보냄(DB에는 전부 저장)
 - **AI 는 지금 시세를 모름**: 서버가 업비트 시세를 글로 만들어(`describeCoin`) 질문과 함께 넘김
 - **투자 권유 금지는 서버가 강제**: `SYSTEM_PROMPT`(AI 에게 매번 붙이는 기본 규칙). 화면 문구만으로는 막을 수 없기 때문
 - **하루 횟수는 따로 셈**(`goin_ai_usage`): 메시지 개수로 세면 대화를 지울 때 횟수가 줄어드는 구멍이 생김. "회원×날짜" 1줄에 +1 (upsert)
 - **한국 날짜**(`todayKst()`): DB·서버의 시간대 설정과 상관없이 UTC+9 로 직접 계산 → 한국 자정 기준으로 횟수 초기화·시장요약 새로 작성
 - **보관 정책**: 새 대화를 만들 때 최근 20개를 뺀 오래된 대화 삭제 → 메시지는 외래키 CASCADE 로 함께 삭제
+- **Claude 요청 모양** (`callClaude`): `model` + `system`(기본 규칙 + 코인 시세) + `messages`(대화 기록, **첫 메시지는 user** 여야 해서 앞쪽 assistant 는 버림) + `max_tokens`(상한일 뿐, 쓴 만큼만 비용)
+  - `output_config.effort: "low"`: 생각 깊이·답 길이를 줄여 빠르고 저렴하게. 더 깊은 답이 필요하면 "medium"/"high"
+  - `fallbacks: "default"`(베타 `server-side-fallback-2026-07-01`): Claude 가 안전 정책으로 거절하면 Anthropic 서버가 다른 모델로 자동 재시도. 끝내 거절이면 `stop_reason: "refusal"` → 정중한 안내 글
+  - 답은 여러 조각(content block)으로 옴 → `type === "text"` 조각만 이어 붙임
+- **시장요약은 "숫자는 서버, 문장은 AI"**: 서버가 상승/하락 개수·상위 5개 등을 정확히 계산해 넘기고, Claude 는 그 숫자로만 3~4문장 작성(숫자를 지어내지 않게)
+- **실패 처리**: AI 가 실패하면(네트워크·한도 초과·잘못된 모델 등) 질문을 되돌리고(`deleteMessage`), 새 대화면 대화도 지움 → 화면은 입력했던 질문을 입력창에 되돌려 줌
 - **남의 대화 보호**: 모든 SQL 에 `WHERE id = ? AND user_id = ?` → 남의 대화 번호를 넣으면 "없음"(404)
 - **시장요약 캐시를 DB 에**: 메모리 캐시와 달리 서버를 재시작해도 남음. 그날 첫 요청이 만들고(INSERT IGNORE: 동시에 두 번 만들어도 하나만) 나머지는 읽기만
 - **상태 코드 429**: "너무 많이 요청함". 화면은 이 번호를 보고 "오늘 횟수를 다 썼어요" 안내
@@ -451,6 +495,10 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 - **useMemo**: 검색·정렬처럼 계산 결과를, 재료(coins·검색어·정렬)가 바뀔 때만 다시 계산.
 - **낙관적 업데이트**(`FavoritesProvider.toggleFavorite`): ☆를 누르면 서버 응답을 기다리지 않고 화면부터 바꿈 → 빠르게 느껴짐. 서버 저장이 실패하면 원래대로 되돌리고 알림
 - **이벤트 전파 중지**(`e.stopPropagation()`): 목록 줄(tr)을 누르면 상세로 이동하는데, 줄 안의 ☆를 누를 때는 이동하지 않도록 클릭이 부모(tr)까지 전달되는 것을 막음
+- **코드 분할(React.lazy, 2026-11-13)**: `lazy(() => import("./파일"))` + `<Suspense fallback={대신 보여 줄 것}>` → 그 부품이 처음 필요할 때 파일을 따로 받음
+  - 페이지: `App.tsx`에서 상세·로그인·AI 상담·404 를 lazy (메인·코인 목록은 바로). 받는 동안 `RootLayout`의 Suspense 가 빈 자리(상단 바·푸터는 그대로)
+  - 차트: `Sparkline`→`SparklineChart`, `CoinChart`→`CoinChartView` (MUI 차트 패키지가 커서 분리)
+  - 결과: 첫 화면 JS 약 396KB(압축 125KB). 차트 공통 코드 290KB 는 그래프가 나올 때만
 - **"누구의 데이터인지" 함께 저장**: `FavoritesProvider`·`useMinTradePrice`는 서버에서 받은 값을 `{ userId, ... }`로 저장 → 로그아웃·다른 계정 로그인 시 effect 안에서 비우지 않아도 자동으로 무시됨 (`useCoinDetail`과 같은 방식)
 
 - **key 로 컴포넌트 초기화**(AiChat → ChatPanel): `<ChatPanel key={대화번호} />` 처럼 key 가 바뀌면 React 가 컴포넌트를 새로 만듦 → 다른 대화로 가면 입력 중 글·메시지가 자동으로 비워짐 (effect 로 상태를 비우지 않아도 됨)
@@ -477,7 +525,7 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 4. ✅ 코인 상세 — ☆는 버튼만(비로그인 → /login), 실제 저장은 6단계
 5. ✅ 메인 (상·하위 3개 `compact` 전환, `useCoins` 재사용) — 선호 코인·AI 요약은 자리만
 6. ✅ 로그인(탭: 로그인/회원가입) + 선호 코인 — 임시 JSON 저장(b안)으로 개발 후 ✅ goin DB로 전환·실제 테스트 완료. 최소 거래대금 회원별 저장 포함
-7. 🔶 AI 상담 + 시장요약 — **가짜 AI로 화면·저장·횟수 제한 완료**, 진짜 AI(OpenAI) 연결은 결제 수단·키 준비 후 (`server/src/ai.ts`만 교체)
+7. ✅ AI 상담 + 시장요약 — 가짜 AI로 화면·저장·횟수 제한 → **2026-11-13 Claude API 연결 완료** (`server/src/ai.ts`)
 8. ✅ 디자인 넘기기 (✅ HTML 추출 → ✅ Figma 업로드 → ✅ 가이드(리디자인 캔버스 + 토큰 표) → ✅ 코드 반영, 2026-11-12) — 안내: `design/README.md`, 값: `design/REDESIGN_TOKENS.md`
 
 ## 작업 기록
@@ -597,7 +645,7 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
   - build·lint·typecheck 통과, 프론트 `npm audit` 0건
   - 서버 `npm audit`에서 2건 발견: 타입 패키지 `@types/express-mysql-session` 안에 옛 mysql2(3.9.8)가 따로 설치돼 있었음 → `overrides`에 이 패키지도 추가해 최신 mysql2로 통일 → **0건**, typecheck 통과
   - CLAUDE.md·`database/README.md`의 옛 설명 정리 (전용 DB 권한 "확인 중", 세션 "서버 메모리", "6단계 예정", 폴더 구조의 `.env` 설명, `001` 주석 풀기 안내 등) + HeidiSQL 주의점(goin 선택 확인·F5) 추가
-- **보류 (사용자 결정 대기)**: 테스트 계정 삭제, 비밀번호 변경 기능
+- **보류 → 결정 (2026-11-13)**: 테스트 계정 `dbtest@goin.dev` **유지**, 비밀번호 변경 기능 **만들지 않음**
 - **사용자가 해야 할 확인**: 브라우저에서 로그인·선호·설정 화면 직접 확인 (테스트 계정 사용 가능)
 - **다음에 할 일**: 7단계 — 시작 전 재질문 3가지 (AI 서비스·API 키 / 하루 질문 횟수 / 대화 기록 보관 정책)
 
@@ -713,6 +761,102 @@ AI 상담은 **가짜 AI**(서버 `ai.ts`)로 동작합니다. 진짜 AI 연결�
 - **확인**: `npm run build`·`npm run lint` 통과, 색 코드 직접 사용 0건, 정의 안 된 변수 0건. 캡처 도구로 56장 다시 찍어 PC 밝게/어둡게 확인 + 실제 앱을 390px·768px 로 열어 모바일·태블릿 확인(가로 넘침 없음)
   - 참고: 캡처 도구는 `@media`→`@container` 로 바꾸므로 `tokens.css`의 모바일 변수(상단 바 56px 등)는 캡처 HTML 에서 적용 안 됨. 실제 앱은 정상
 - **다음에 할 일**: 사용자 화면 확인 → 커밋 여부 결정. 남은 디자인 항목: 로고·파비콘, 페이지별 탭 제목 (`design/README.md` 5번 7·8)
+
+### 디자인 (4) — 리디자인 main 합치기 (2026-11-13)
+- **사용자**: GitHub 에서 받아 와 달라고 요청 → `main`엔 새 커밋 없고 브랜치 `design/redesign-tokens`(커밋 `13de753`)만 있어 그 브랜치를 받아 build·lint 통과 확인 → 사용자 화면 확인 후 **"현 디자인으로 가자"**
+- **한 일**
+  - `main`에 **fast-forward 로 합침** (새 merge 커밋 없음). 브랜치 `design/redesign-tokens`는 로컬·GitHub 에 그대로 남아 있음
+  - 규칙 점검: 색 코드 직접 사용 0건, MUI import 모두 `// MUI` 주석 OK, 서버·패키지 변경 없음
+  - 글자 크기 px 2곳이 규칙 위반 → `tokens.css`에 `--font-size-icon`(20px, 상단 바 MUI 아이콘)·`--font-size-hero-mobile`(72px, 404 모바일) 추가해 `Header.css`·`NotFound.css`에서 변수로 교체 (값 그대로라 화면 변화 없음)
+- **확인**: build·lint 통과
+- **다음에 할 일**: 사용자 요청 시 커밋 + GitHub `main` 올리기 (로컬 `main`이 GitHub 보다 리디자인 커밋 1개 앞 + 위 수정). 남은 것: 로고·파비콘·탭 제목, 디자인 메모 2(메인 선호 6개 기준)·3(스파크라인), ~~`--color-text-muted` 정리~~(2026-11-13 완료), ~~진짜 AI 연결~~(2026-11-13 완료)
+
+### 메인 선호 코인 6개 기준 (2026-11-13)
+- **사용자 결정**: "최근추가, 등락률 순" → **최근 추가한 6개를 골라, 등락률 높은 순으로 표시**로 해석해 반영
+  - 로고·파비콘·탭 제목은 "디자인 완료 후 따로 요청", 진짜 AI 도 따로 요청, 스파크라인은 이 작업 마무리 후 결정
+- **한 일**: `FavoriteCoins.tsx` — `list.slice(-HOME_LIMIT)`(서버 목록이 추가한 순서라 뒤에서 6개 = 최근 추가) → `sort`(changeRate 내림차순). 제목 옆 글 "8개 중 최근 6개 · 등락률 순" / "3개 · 등락률 순". 5초마다 시세가 바뀌면 순서도 따라 바뀜
+- **확인**: build·lint 통과. 브라우저 확인은 사용자에게 요청
+- **변경 (사용자 요청, 같은 날)**: "최근 추가 순 / 등락률 순을 버튼으로 바꿔 보기" 방식으로 변경
+  - 제목 옆 붙은 버튼 2개(`.fav-sort`, 선택된 쪽 청록 바탕, `aria-pressed`). 선호 코인이 2개 이상일 때만 표시
+  - 최근 추가 순 = 목록을 뒤집어(`[...list].reverse()`) 앞 6개 / 등락률 순 = 선호 전체를 등락률 내림차순 정렬해 앞 6개
+  - 고른 순서는 브라우저에 기억 (localStorage `goin.favSort`, 기본 "최근 추가 순", 저장소를 못 써도 동작)
+  - 제목 줄 배치 (사용자 요청): 왼쪽에 **[선호 코인 + 8개 중 6개]를 한 묶음**(`.fav-head-left`, 한 줄 유지), 오른쪽에 순서 버튼. 모바일(390px)은 버튼이 다음 줄로 내려감
+- **확인**: build·lint 통과, 캡처 도구로 PC 밝게·모바일 어둡게/밝게 확인 (최근 추가 순에서 마지막에 추가한 코인부터 표시)
+- **다음에 할 일**: 사용자 확인 → 스파크라인(설계 결정 4번 보류 메모) 넣을지 결정
+
+### 스파크라인 추가 (2026-11-13)
+- **사용자 결정**: MUI `SparkLineChart`(@mui/x-charts, 무료)도 가능하다고 안내 → **가) SVG 직접 그리기** 선택, 기간 **최근 24시간**(1시간 × 24), 위치 **메인 상·하위 6개**(자세히·간단히 모두)
+- **한 일**
+  - 서버: `upbit.ts`에 `getSparklines()`(업비트 1시간 캔들 24개, 코인별 1분 캐시, Promise 캐시로 중복 요청 방지, 차례로 요청), `index.ts`에 `GET /api/coins/sparklines`(상세 라우트보다 먼저, 1~10개·형식 검사)
+  - 프론트: `types/coin.ts` `Sparklines`, `hooks/useSparklines.ts`(목록 바뀔 때 + 1분), `components/Sparkline.tsx`+`.css`(SVG polyline, 최저=아래·최고=위로 펼침, 24시간 같은 가격이면 수평선, 데이터 없으면 같은 크기 빈칸), `TopMovers`에 그래프 칸 추가
+  - `tokens.css`: `--sparkline-width` 72px(모바일 48px)·`--sparkline-height` 28px·`--sparkline-stroke`
+  - 긴 코인 이름은 "…"로 줄이고 마우스를 올리면 전체 이름(`title`)
+- **확인**: 서버 typecheck, 프론트 build·lint 통과. API: BTC·ETH 각 24개, 없는 코인 빠짐, 빈 값·형식 오류·11개 → 400, 상세 라우트 정상, 두 번째 요청 0.08초(캐시). 화면: 캡처 도구(PC 밝게/어둡게) + 실제 앱 390px 직접 확인 (겹침 없음)
+  - 참고: 캡처 도구 HTML 에서는 모바일 토큰(그래프 48px)이 적용 안 됨 (`@container` 변환 한계) → 모바일은 실제 앱으로 확인할 것
+- **다음에 할 일**: 사용자 브라우저 확인. 남은 것: 로고·파비콘·탭 제목(디자인 완료 후 요청 예정), 진짜 AI 연결(따로 요청 예정), 커밋·GitHub 올리기(요청 시)
+
+### 스파크라인 → MUI 로 교체 + 줄 아래로 크게 (2026-11-13)
+- **사용자 요청**: "시세 변화는 알 수 있지만 부족하다. 코인 이름·등락률 아래로 내리고 크기를 늘리자. 원래 그래프는 지우고 MUI 로"
+- **한 일**
+  - 패키지: `@mui/x-charts`(MUI X Charts, 무료 MIT) 설치 — `npm audit` 0건
+  - `Sparkline.tsx` 다시 작성: `SparkLineChart` + 면 채우기(`area`, `baseline="min"`) + 마우스 오버 말풍선(시각 "11-13 14:00" · 가격 `formatPrice`). 세로축을 24시간 최저~최고가(+10% 여유)로 → 기본값(0원부터)이면 선이 평평해 보였음
+  - 서버 응답 모양 변경: 가격 배열 → `{ time, price }` 배열 (말풍선 시각용). `SparkPoint` 타입 = `server/src/upbit.ts` ↔ `src/types/coin.ts` 두 곳
+  - `TopMovers`: 그래프를 각 줄의 둘째 줄로(`grid-column: 2 / -1` = 이름 칸부터 끝까지), 첫째 줄 칸은 원래대로
+  - `tokens.css`: `--sparkline-width` 삭제, `--sparkline-height` 28→56px, `--sparkline-stroke` 2px, `--sparkline-area-opacity` 0.12 추가
+  - `muiTheme.ts`: `MuiChartsTooltip` 덮어쓰기 (기본 흰색 → `--color-surface`·`--color-text`, 가격 칸은 MUI 기본 글자색이 더 강해서 클래스를 겹쳐 우선순위를 올림). 테마 타입은 `@mui/x-charts/themeAugmentation`
+- **확인**: 서버 typecheck, 프론트 build·lint 통과. 실제 앱을 PC(1280)·모바일(390), 밝게·어둡게로 열어 그래프·마우스 오버 말풍선 확인 (다크 모드 말풍선 글자색 `rgb(237,240,245)` 확인)
+- **참고 (용량)**: 차트 패키지 때문에 화면 JS 가 495KB → 804KB(압축 155KB → 253KB)로 늘어 Vite 가 "500KB 넘음" 경고. 필요하면 그래프만 나중에 불러오기(`React.lazy`)로 첫 화면 용량을 줄일 수 있음 — 사용자 결정 대기
+- **다음에 할 일**: 사용자 브라우저 확인 → 용량 줄이기 여부 결정
+- ✅ **용량 줄이기 (사용자 결정: 나)**: 차트 그림을 `SparklineChart.tsx`로 분리하고 `Sparkline.tsx`에서 `React.lazy` + `Suspense`(받는 동안 회색 상자)로 불러옴 → 첫 화면 JS 804KB → **497KB**(압축 159KB), 차트는 별도 파일 310KB(압축 95KB)로 그래프가 처음 나올 때만 받음. Vite 500KB 경고 사라짐. 실제 앱에서 그래프·말풍선 정상 확인
+
+### MUI 추가 적용 4가지 (2026-11-13, 사용자 "추천 순서대로 전부")
+- **가) 코인 상세 큰 시세 차트** — 서버 `GET /api/coins/:market/candles?range=1d|1w|1m`(`getCandles`, 기간별 캔들·캐시), 프론트 `useCandles`·`CoinChart`(카드, [1일|1주|1개월], 기간 등락 알약, 고른 기간은 localStorage `goin.chartRange`)·`CoinChartView`(MUI `LineChart`, lazy). 세로축 = 기간 최저~최고가, 축 글자 = 유효숫자 4자리 축약(2.725M), 가로축 글자 5개 정도. `--chart-height` 280px(모바일 220px)
+  - 선택 버튼 모양을 공통 부품 `.seg`/`.seg-btn`(App.css)으로 옮김 → 선호 코인 [최근 추가 순|등락률 순]도 같이 사용
+  - MUI 축 글자색이 다크 모드에서 안 보여 sx 에서 클래스를 겹쳐 우선순위를 올림 (말풍선과 같은 문제)
+- **나) 화면 아래 알림(Snackbar)** — `notifyContext.ts`·`NotifyProvider.tsx`·`useNotify.ts`(로그인 보관함과 같은 3파일 구조). `alert()` 3곳(선호 저장 실패, 대화 제목 변경·삭제 실패) 교체 → `alert()` 0건. 모양 = `muiTheme` `MuiSnackbarContent`(카드 색)
+- **다) 상단 바 코인 검색(Autocomplete)** — `HeaderSearch.tsx`: 입력창은 우리 CSS, 후보 목록만 MUI(`MuiAutocomplete` 테마). 순서 = 심볼 정확히 같음 → 이름·심볼이 그 글자로 시작 → 포함, 같은 등급은 거래대금 순, 최대 8개. 코인 목록은 처음 열 때 1번(1분 지나면 다시). 640px 이하 숨김
+- **라) 코인 목록 페이지 나누기(Pagination)** — 50개씩, "51–100 / 301개", 검색·정렬·선호만 보기를 바꾸면 1페이지(조건 key 와 함께 저장하는 방식), 번호를 누르면 표 맨 위로 스크롤. 모바일은 번호 칸을 줄임(`MuiPaginationItem` 테마의 640px 규칙)
+- **용량 유지**: 알림 부품으로 첫 화면이 515KB 가 되어 **페이지 단위 lazy** 추가(상세·로그인·AI·404) → 396KB(압축 125KB)
+- **확인**: 서버 typecheck, 프론트 build·lint, `npm audit` 0건. 실제 앱으로 직접 확인 — 상세 차트 1일/1주/1개월·밝게/어둡게·390px·마우스 오버, 알림(선호 저장 실패를 가짜 응답으로 만들어 확인, ☆ 되돌림 포함, 밝게/어둡게), 검색("eth"→이더리움 1위, "비트"→비트코인 1위, 없는 코인 안내, Enter 이동 후 입력창 비움), 페이지(1→2페이지 51–100, 검색 시 1페이지·번호 숨김, PC·390px)
+- **참고**: 개발 서버가 heredoc 으로 파일을 다시 쓰는 도중의 빈 파일을 읽어 화면이 하얗게 된 적 있음 → 파일을 한 번 더 저장(`touch`)하니 해결 (코드 문제 아님)
+- **다음에 할 일**: 사용자 브라우저 확인. 남은 것: 로고·파비콘·탭 제목(디자인 완료 후 요청 예정), 진짜 AI 연결(따로 요청 예정), 커밋·GitHub 올리기(요청 시)
+
+### 상세 차트 가로축 단위 고침 (2026-11-13, 사용자 "가로축에 단위가 잘 나오지 않는다")
+- **원인**: ① 눈금을 점 순서로 골라 간격이 들쭉날쭉(1주: 하루/이틀 섞임) ② "16:40", "11-07"처럼 단위가 없어 자정을 넘으면 날짜를 알 수 없음 ③ 맨 왼쪽 글자가 빈칸
+  - 고치는 중 MUI 동작 확인: MUI 는 "축 높이 − 눈금선 길이" 안에 글자가 안 들어가면 글자를 빈칸으로 지우고(`shortenLabels`), 그래프 끝에 붙은 글자는 "1…"처럼 자름 → 한글 글꼴이 키가 커서 눈금선을 켜자 모든 글자가 사라졌었음
+- **한 일** (`CoinChartView.tsx`, `CoinChart.tsx`)
+  - 눈금을 "시간" 기준으로: 1일 = 3시간마다 정각("15시", 자정은 날짜 "11/13") / 1주 = 매일 0시("11/7") / 1개월 = 마지막 날부터 7일마다. 왼쪽 끝 6% 안의 눈금은 제외
+  - `tickLabelInterval: () => true`(고른 눈금 글자는 항상 표시), `disableTicks` + 축 높이 30px
+  - 말풍선: "11월 13일 14:10" / 1개월 "2026년 11월 13일"
+  - 그래프 아래 단위 안내 한 줄: "가로축: 시각 (한국 시간, 0시에는 날짜 월/일) · 세로축: 가격 (KRW, K/M/B 축약)" (MUI 축 label 은 글자 공간을 줄여 쓰지 않음)
+- **확인**: build·lint 통과. 실제 앱 1280px·390px × 1일/1주/1개월 축 글자 읽어 확인 — 1일 "15시/18시/21시/11/13/3시/6시/9시", 1주 "11/7~11/13", 1개월 "10/23/10/30/11/6/11/13", 잘린 글자 없음
+
+### 상단 검색 후보 선택 표시 (2026-11-13, 사용자 "위아래로 움직여도 어느 코인에 가 있는지 모르겠다")
+- **원인**: ↑↓로 고른 줄(MUI `Mui-focused`) 바탕이 `--color-bg-subtle`(흰색 위 #F5F7FA)이라 거의 안 보였음
+- **한 일**: `muiTheme.ts` `MuiAutocomplete` — 고른 줄 = 연한 청록 바탕(`--color-primary-subtle`) + 청록 글자 + 왼쪽 청록 막대(inset box-shadow) → 사용자 요청으로 오른쪽 막대도 추가, 심볼 글자도 청록. 다른 "선택됨" 표시(.seg, 페이지 번호)와 같은 색
+- **확인**: build·lint 통과. 실제 앱에서 "비트" 입력 → ↓ 한 번 → 2번째 줄(비트코인캐시)에만 표시, 밝게 rgb(226,242,239) / 어둡게 rgb(16,48,43)
+
+### 7단계 (2) — 진짜 AI 연결: Claude API (2026-11-13)
+- **사용자 결정**: "진짜 AI 연결하자, 키 연결되었어" → `server/.env`의 키가 `sk-ant-`(Anthropic) 형식이라 확인 → 사용자: OpenAI 는 단순 실험이었고 **Claude 로 진행**(결제 완료). 키 값은 출력·기록하지 않음
+  - 키가 실제 동작하는지 미리 확인하려던 Anthropic 모델 목록 요청은 자동 권한 검사에서 차단됨(키를 외부로 보내는 동작) → 앱 기능 테스트로 확인
+- **한 일**
+  - `server/.env`: 키 이름 `OPENAI_API_KEY` → `ANTHROPIC_API_KEY` (값은 그대로). `.env.example`에 `ANTHROPIC_API_KEY`·`AI_MODEL` 견본
+  - 패키지: `@anthropic-ai/sdk` 1.8.0 (`npm audit` 0건)
+  - `ai.ts` 다시 작성: `callClaude()` 공통 + `askAi`·`writeMarketSummary`(함수 모양 그대로 → 화면·DB 변경 없음). 모델 `claude-opus-5-5`(Claude 기본 추천, `AI_MODEL`로 변경 가능, 100만 토큰당 입력 $4 / 출력 $20), effort low, fallbacks "default", 거절 시 안내 글, 키 없으면 테스트 답변
+  - SYSTEM_PROMPT 에 "3~8문장, 마크다운 기호 쓰지 말 것"(화면이 글자를 그대로 보여 줌) 추가
+  - 시장요약: 비트코인·이더리움·상승/하락 상위 5개 통계를 넘기고 3~4문장 요약 요청
+  - `aiRoutes.ts`: AI 실패 시 질문 삭제(`store/conversations.ts` `deleteMessage` 추가), 새 대화면 대화도 삭제, 502 "AI 답변을 받지 못했어요… (질문 횟수는 차감되지 않았어요)"
+- **확인** (테스트 계정, 사용자 허락 범위): typecheck 통과. 실제 질문 2개 → Claude 답변 정상(약 10초, 시세 숫자 정확, 투자 권유 없음, 마크다운 없음). 첫 질문은 테스트 도구(Windows curl)가 한글을 다른 인코딩으로 보내 깨져 저장됐음 → UTF-8 로 다시 보내니 정상 (브라우저는 항상 UTF-8 이라 앱 문제 아님). 일부러 없는 모델 이름으로 실패시켜 502·대화 남지 않음·횟수 그대로 확인 후 설정 복원. 테스트 대화 2개 삭제, 테스트 계정 오늘 질문 횟수 2 남음
+- **참고**: 오늘(2026-11-13) 시장요약은 이미 테스트 문장으로 DB 에 저장돼 있어 내일부터 Claude 가 작성. 바로 바꾸려면 HeidiSQL(goin DB)에서 `DELETE FROM goin_market_summaries WHERE summary_date = '2026-11-13';` 후 메인 새로고침 (사용자 결정)
+- **다음에 할 일**: 사용자 브라우저에서 AI 상담 확인. 비용·속도 조정이 필요하면 effort(`ai.ts`)·모델(`AI_MODEL`) 조정
+- **모델 변경 (사용자 "비용이 걱정된다, 조금 더 저렴한 모델로")**: 기본 모델 `claude-opus-5-5` → **`claude-sonnet-5-5`**(100만 토큰당 입력 $2 / 출력 $10, Opus 5.5 의 절반). effort low·fallbacks "default" 그대로 (Sonnet 5.5 는 "default" 형식 권장). 더 아끼려면 `.env`에 `AI_MODEL=claude-haiku-5-5`(입력 $0.10 / 출력 $0.50). `.env.example` 안내도 갱신
+  - 확인: typecheck 통과, 같은 질문(거래대금 vs 거래량) 정상 답변·약 6초. 테스트 대화 삭제(테스트 계정 오늘 횟수 3)
+
+### 작은 정리 (2026-11-13)
+- **사용자 결정**: 비밀번호 변경 기능은 **없어도 됨**(만들지 않음), 테스트 계정 `dbtest@goin.dev` / `12345678` **그대로 유지**, 색 변수는 **하나로 합치기**
+- **한 일**: `--color-text-muted`(보조 글자와 같은 값)를 `--color-text-secondary`로 합침 — `Amount.css`·`TopMovers.css`(2곳)·`Coin.css`·`CoinDetail.css` 교체, `tokens.css` 밝게·어둡게에서 삭제. 값이 같아 화면 변화 없음
+- **확인**: build·lint 통과, `src`에 `--color-text-muted` 사용 0건 (설명 주석만)
+- 참고: `design/export/*.html`(예전 캡처 HTML)에는 옛 변수 이름이 남아 있지만 그 시점 화면을 그대로 떠 둔 기록이라 그대로 둠
 
 ## 알려진 문제 / TODO
 

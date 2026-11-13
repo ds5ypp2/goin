@@ -5,15 +5,18 @@
        compact = true  (로그인 상태, 간단히): 순위, 이름 + 등락률(▲▼)만
    - 각 코인을 누르면 상세 페이지로 이동
    - 페이지 제목 줄("오늘의 시장")도 여기서 그림: 오른쪽 최소 거래대금 선택이 이 컴포넌트의 상태라서
-   - 📝 보류: 작은 시세 그래프(스파크라인)는 넣지 않음 (리디자인에도 없음) */
+   - 스파크라인(최근 24시간 선 그래프): 자세히·간단히 모두 각 줄의 이름·등락률 "아래"에 넓게 (사용자 결정 2026-11-13)
+     데이터는 useSparklines (1분마다 갱신), 그림은 Sparkline.tsx (MUI SparkLineChart, 마우스를 올리면 시각·가격) */
 
 import { Link } from "react-router-dom"
 import { useCoins } from "../hooks/useCoins"
+import { useSparklines } from "../hooks/useSparklines"
 import { MIN_TRADE_OPTIONS, useMinTradePrice } from "../hooks/useMinTradePrice"
-import type { Coin } from "../types/coin"
+import type { Coin, Sparklines } from "../types/coin"
 import { changeMark, formatChangePrice, formatPrice, formatRate, formatTradePrice } from "../utils/format"
 import Amount from "./Amount"
 import Icon from "./Icon"
+import Sparkline from "./Sparkline"
 import UnitGuide from "./UnitGuide"
 import "./TopMovers.css"
 
@@ -36,6 +39,9 @@ function TopMovers({ compact = false }: TopMoversProps) {
     .sort((a, b) => b.changeRate - a.changeRate)
   const top = sorted.slice(0, COUNT)
   const bottom = sorted.slice(-COUNT).reverse() // 가장 많이 떨어진 코인이 1위
+
+  // 화면에 나온 6개 코인의 24시간 흐름 (순위가 바뀌면 자동으로 다시 가져옴)
+  const sparklines = useSparklines([...top, ...bottom].map((c) => c.market))
 
   return (
     <div className="movers-wrap">
@@ -85,18 +91,18 @@ function TopMovers({ compact = false }: TopMoversProps) {
         </div>
       ) : (
         <div className="movers">
-          <MoverCard title="등락률 상위" coins={top} compact={compact} loading={loading} />
-          <MoverCard title="등락률 하위" coins={bottom} compact={compact} loading={loading} />
+          <MoverCard title="등락률 상위" coins={top} compact={compact} loading={loading} sparklines={sparklines} />
+          <MoverCard title="등락률 하위" coins={bottom} compact={compact} loading={loading} sparklines={sparklines} />
         </div>
       )}
     </div>
   )
 }
 
-type MoverCardProps = { title: string; coins: Coin[]; compact: boolean; loading: boolean }
+type MoverCardProps = { title: string; coins: Coin[]; compact: boolean; loading: boolean; sparklines: Sparklines }
 
 // 카드 하나 (상위 / 하위). 같은 모양이 두 번 나오므로 작은 컴포넌트로 분리
-function MoverCard({ title, coins, compact, loading }: MoverCardProps) {
+function MoverCard({ title, coins, compact, loading, sparklines }: MoverCardProps) {
   return (
     <section className="card">
       <div className="card-head">
@@ -131,7 +137,7 @@ function MoverCard({ title, coins, compact, loading }: MoverCardProps) {
               <Link to={`/coin/${c.market}`} className="movers-item">
                 <span className="movers-rank num">{i + 1}</span>
 
-                <span className="movers-name">
+                <span className="movers-name" title={c.koreanName}>
                   {c.koreanName}
                   {!compact && <small className="movers-code num">{c.market.replace("KRW-", "")}</small>}
                 </span>
@@ -159,6 +165,9 @@ function MoverCard({ title, coins, compact, loading }: MoverCardProps) {
                     <small>거래대금</small>
                   </span>
                 )}
+
+                {/* 둘째 줄: 최근 24시간 흐름 (색 = 전일 대비 상승 빨강 / 하락 파랑). CSS 로 이름 칸부터 끝까지 넓게 */}
+                <Sparkline points={sparklines[c.market]} change={c.change} />
               </Link>
             </li>
           ))}

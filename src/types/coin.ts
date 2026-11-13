@@ -23,3 +23,16 @@ export type CoinDetail = Coin & {
   high52w: number // 52주 최고가
   low52w: number // 52주 최저가
 }
+
+/* 백엔드 GET /api/coins/sparklines?markets=... 가 돌려주는 모양
+   { "KRW-BTC": [{ time: "2026-11-13T14:00:00", price: 96300000 }, ... 24개, 옛날 → 지금], ... }  (실패한 코인은 빠짐)
+   time = 1시간 캔들 시작 시각(한국 시간), price = 그 1시간의 마지막 가격
+   Record<키, 값> = "키가 글자인 객체"
+   ※ server/src/upbit.ts 의 SparkPoint 와 같은 모양을 유지할 것 */
+export type SparkPoint = { time: string; price: number }
+export type Sparklines = Record<string, SparkPoint[]>
+
+/* 코인 상세 큰 차트의 기간 (서버 server/src/upbit.ts 의 CHART_RANGES 와 같은 값)
+   1d = 1일(10분 단위) / 1w = 1주(1시간 단위) / 1m = 1개월(하루 단위)
+   GET /api/coins/:market/candles?range=1d → SparkPoint[] (옛날 → 지금) */
+export type ChartRange = "1d" | "1w" | "1m"

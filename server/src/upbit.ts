@@ -158,3 +158,96 @@ export async function getCoinDetail(market: string): Promise<CoinDetail | null> 
   detailCache.set(market, { time: Date.now(), data })
   return data
 }
+
+// ---------- 스파크라인: 최근 24시간 시세 흐름 (메인 상·하위 카드의 작은 그래프) ----------
+// 업비트 "캔들"(일정 시간마다 시작가·최고가·최저가·마지막 가격을 묶은 것) API 를 사용
+//   GET /v1/candles/minutes/60?market=KRW-BTC&count=24  → 1시간짜리 캔들 24개 = 최근 24시간
+//   ※ 캔들 API 는 한 번에 코인 1개만 됨 → 코인별로 요청하고 1분 캐시
+//   그래프는 "흐름"만 보여 주면 되므로 1분 늦어도 괜찮음 → 업비트 요청 수를 크게 줄임
+
+type UpbitCandle = {
+  candle_date_time_kst: string // 캔들 시작 시각 (한국 시간)
+  trade_price: number // 그 1시간의 마지막 가격 (종가)
+}
+
+// 그래프 점 하나 = 1시간 캔들의 시작 시각(한국 시간) + 그 1시간의 마지막 가격
+// (시각은 그래프에 마우스를 올렸을 때 "11-13 14:00"처럼 보여 주는 데 사용)
+export type SparkPoint = { time: string; price: number }
+
+export const SPARK_POINTS = 24 // 점 개수 = 1시간 × 24 = 최근 24시간
+export const SPARK_MAX_MARKETS = 10 // 한 번에 요청할 수 있는 코인 수 (메인은 6개)
+const SPARK_CACHE_MS = 60 * 1000
+
+// 캐시에 "결과"가 아니라 "진행 중인 요청(Promise)"을 저장
+// → 같은 코인을 동시에 여러 사람이 요청해도 업비트에는 한 번만 물어봄
+const sparkCache = new Map<string, { time: number; promise: Promise<SparkPoint[]> }>()
+
+function getSparkline(market: string): Promise<SparkPoint[]> {
+  const cached = sparkCache.get(market)
+  if (cached && Date.now() - cached.time < SPARK_CACHE_MS) return cached.promise
+
+  const promise = fetchCandles(`minutes/60`, market, SPARK_POINTS)
+  promise.catch(() => sparkCache.delete(market)) // 실패한 요청은 캐시에 남기지 않음
+  sparkCache.set(market, { time: Date.now(), promise })
+  return promise
+}
+
+// 업비트 캔들 요청 공통: kind = "minutes/60"(1시간) / "minutes/10"(10분) / "days"(하루) 등
+// 업비트는 최근 것부터 줌 → 뒤집어서 "옛날 → 지금" 순서 (그래프 왼쪽 → 오른쪽)
+async function fetchCandles(kind: string, market: string, count: number): Promise<SparkPoint[]> {
+  const candles = await getJson<UpbitCandle[]>(`${UPBIT}/candles/${kind}?market=${market}&count=${count}`)
+  return candles.map((c) => ({ time: c.candle_date_time_kst, price: c.trade_price })).reverse()
+}
+
+// 여러 코인의 스파크라인 → { "KRW-BTC": [{ time, price } 24개], ... }
+// 없는 코인·업비트 실패한 코인은 결과에서 빠짐 (화면은 그 칸만 비워 둠)
+export async function getSparklines(markets: string[]): Promise<Record<string, SparkPoint[]>> {
+  const known = new Set((await getKrwMarkets()).map((m) => m.market))
+  const result: Record<string, SparkPoint[]> = {}
+  // 한 개씩 차례로 요청 (동시에 많이 보내면 업비트 초당 요청 제한에 걸릴 수 있음. 캐시된 건 바로 끝남)
+  for (const market of markets) {
+    if (!known.has(market)) continue
+    try {
+      result[market] = await getSparkline(market)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+  return result
+}
+
+// ---------- 코인 상세의 큰 시세 차트: 기간별 (1일 / 1주 / 1개월) ----------
+// 기간마다 캔들 크기·개수를 다르게 → 어느 기간이든 점 100~170개 정도라 그래프가 너무 빽빽하거나 듬성하지 않음
+//   1일   = 10분 캔들 × 144 (24시간)
+//   1주   = 1시간 캔들 × 168 (7일)
+//   1개월 = 하루 캔들 × 30
+// 캐시는 기간이 길수록 길게 (1개월 그래프는 1분마다 새로 받을 필요가 없음)
+
+export const CHART_RANGES = {
+  "1d": { kind: "minutes/10", count: 144, cacheMs: 60 * 1000 },
+  "1w": { kind: "minutes/60", count: 168, cacheMs: 5 * 60 * 1000 },
+  "1m": { kind: "days", count: 30, cacheMs: 10 * 60 * 1000 },
+} as const
+export type ChartRange = keyof typeof CHART_RANGES // "1d" | "1w" | "1m"
+
+export function isChartRange(value: unknown): value is ChartRange {
+  return typeof value === "string" && value in CHART_RANGES
+}
+
+// 키 = "KRW-BTC:1d" 처럼 코인 + 기간. 스파크라인과 같은 Promise 캐시 방식
+const chartCache = new Map<string, { time: number; promise: Promise<SparkPoint[]> }>()
+
+// 없는 코인이면 null → 서버가 404
+export async function getCandles(market: string, range: ChartRange): Promise<SparkPoint[] | null> {
+  if (!(await isKrwMarket(market))) return null
+
+  const { kind, count, cacheMs } = CHART_RANGES[range]
+  const key = `${market}:${range}`
+  const cached = chartCache.get(key)
+  if (cached && Date.now() - cached.time < cacheMs) return cached.promise
+
+  const promise = fetchCandles(kind, market, count)
+  promise.catch(() => chartCache.delete(key))
+  chartCache.set(key, { time: Date.now(), promise })
+  return promise
+}

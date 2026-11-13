@@ -51,6 +51,8 @@ cd goin
    | `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` | NAS DB 서버 접속 정보 (기존 컴퓨터의 `.env`, 또는 HeidiSQL 접속 설정과 같은 값) |
    | `DB_NAME` | `goin` |
    | `SESSION_SECRET` | **기존 컴퓨터와 같은 값** 권장 (다르면 기존 로그인 상태가 풀릴 뿐 데이터는 안전) |
+   | `ANTHROPIC_API_KEY` | AI 상담용 Claude API 키 (`sk-ant-…`). 비워 두면 AI 상담이 "테스트 답변"으로만 동작 → 아래 **5-1** |
+   | `AI_MODEL` | (선택) 쓸 AI 모델. 비워 두면 `claude-sonnet-5-5` → 아래 **5-1** |
 
 > 파일 이름은 정확히 `.env` (앞에 점, 확장자 없음). 윈도우 메모장으로 저장하면 `.env.txt`가 되는 경우가 있으니 주의.
 
@@ -77,6 +79,32 @@ npm install
 - 테스트 계정: 아이디 `dbtest@goin.dev` / 비밀번호 `12345678` (개발용, 삭제 전까지 사용 가능)
 - 끌 때는 각 터미널에서 `Ctrl + C`
 
+## 5-1. AI 설정 — 키 넣기 · 모델 바꾸기
+
+AI 상담·메인 "AI 금일 시장요약"은 서버가 **Claude API**를 불러서 만듭니다. 설정은 `server/.env` 두 줄뿐입니다.
+
+```
+ANTHROPIC_API_KEY=여기에_키
+AI_MODEL=claude-sonnet-5-5
+```
+
+**모델 바꾸는 법**
+1. `server/.env`를 열어 `AI_MODEL=` 뒤의 이름을 바꿈 (줄이 없으면 새로 추가)
+2. 저장 후 **서버 터미널(터미널 1)에서 `Ctrl + C` → `npm run dev`** 로 다시 켬
+   (`.env`는 서버가 켜질 때 한 번만 읽음 → 다시 켜야 적용)
+3. AI 상담에서 질문을 하나 보내 답이 오는지 확인
+
+| `AI_MODEL` 값 | 가격 (100만 토큰당 입력 / 출력) | 특징 |
+|---|---|---|
+| `claude-haiku-5-5` | $0.10 / $0.50 | 가장 저렴·빠름, 설명 깊이는 조금 얕음 |
+| `claude-sonnet-5-5` (**기본값**, 비워 두면 이것) | $2 / $10 | 가격·품질 균형 (사용자 결정 2026-11-13) |
+| `claude-opus-5-5` | $4 / $20 | 더 깊은 설명, 비용 2배 |
+
+- 모델 이름은 위 표처럼 **정확히** 써야 함. 틀리면 AI 상담이 "AI 답변을 받지 못했어요"로 실패하고, 서버 터미널에 원인이 찍힘 (질문 횟수는 차감되지 않음)
+- 비용을 지키는 장치(코드에 있음): 회원당 **하루 질문 20번**, AI에게 보내는 대화는 **최근 20개**만, 시장요약은 **하루 1번**만 생성 — 값은 `server/src/aiRoutes.ts` 맨 위
+- 답의 깊이(생각 정도)는 `server/src/ai.ts`의 `effort: "low"` (`"medium"`·`"high"`로 올리면 더 깊지만 느리고 비쌈)
+- 가격은 2026-11 기준. 최신 가격은 Anthropic 가격 안내 페이지에서 확인
+
 ## 6. 잘 안 될 때
 
 | 증상 | 원인·해결 |
@@ -85,12 +113,15 @@ npm install
 | `DB 연결 실패` + `ETIMEDOUT` / `ECONNREFUSED` | 이 컴퓨터(네트워크)에서 NAS DB 포트에 접속 불가 → 학교·회사 방화벽일 수 있음. 같은 컴퓨터에서 HeidiSQL 접속이 되는지 먼저 확인 |
 | `DB 연결 실패` + `Access denied` | `.env`의 계정·비밀번호 오타 |
 | `[경고] SESSION_SECRET 이 없어…` | `.env`에 `SESSION_SECRET` 추가 (개발은 되지만 배포 전엔 필수) |
+| 서버 시작 시 `⚠️ ANTHROPIC_API_KEY 가 없어 AI 상담은 테스트 답변으로 동작합니다` | `server/.env`에 `ANTHROPIC_API_KEY` 없음 → 5-1 |
+| AI 상담에서 "AI 답변을 받지 못했어요" | 키가 틀렸거나 결제 한도 초과, 또는 `AI_MODEL` 이름 오타 → 서버 터미널의 `AI 호출 실패:` 줄에서 원인 확인 |
+| `.env`를 고쳤는데 그대로임 | 서버를 다시 켜지 않음 → 터미널 1에서 `Ctrl + C` 후 `npm run dev` |
 | 화면은 뜨는데 코인 목록이 안 나옴 | 서버(터미널 1)가 꺼져 있음 → 터미널 2개 모두 실행 중인지 확인 |
 | `node:` 관련 이상한 오류, `.ts` 실행 불가 | Node 버전이 24 미만 → 1번 다시 |
 | `npm install` 후 취약점 경고 | `server/package.json`의 `overrides`가 처리함. 그래도 나오면 `node_modules`·`package-lock.json` 지우고 다시 `npm install` |
 
 ## 7. 주의
 
-- `server/.env`는 **절대 git에 올리지 않기** (`.gitignore`에 등록돼 있음)
+- `server/.env`는 **절대 git에 올리지 않기** (`.gitignore`에 등록돼 있음) — DB 비밀번호와 **AI 키(돈이 나가는 출입증)**가 들어 있음. 키를 채팅·메신저에 붙여 넣지 말 것
 - 이 DB 계정은 NAS의 **모든 DB**(`mysite`·`furever` 포함)를 바꿀 수 있는 권한이 있음 → HeidiSQL로 작업할 때는 왼쪽에서 **`goin`이 선택됐는지** 항상 확인
 - DB 표를 새로 만들 일이 생기면 `database/README.md`의 순서를 따름 (지금은 이미 다 만들어져 있어 할 필요 없음)

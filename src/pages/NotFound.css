@@ -26,6 +26,6 @@
 
 @media (max-width: 640px) {
   .notfound-code {
-    font-size: 72px; /* 모바일에서만 작게 (96px 은 390px 화면에서 너무 큼) */
+    font-size: var(--font-size-hero-mobile); /* 모바일에서만 작게 */
   }
 }

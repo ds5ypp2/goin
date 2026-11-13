@@ -29,7 +29,7 @@
 ⑤ 디자인 단계 메모(아래 5번)에 있는 화면 문제 함께 수정
 ```
 
-현재 상태: **기능은 모두 완성**(AI 상담은 가짜 AI로 동작, 진짜 AI 연결은 디자인과 별개로 나중에). 화면 모양은 "임시 기본 디자인"(흰 바탕, 회색 선, 검정 주요 버튼).
+현재 상태: **기능은 모두 완성**(AI 상담은 2026-11-13 Claude API 연결 완료). 화면 모양은 "임시 기본 디자인"(흰 바탕, 회색 선, 검정 주요 버튼).
 
 ---
 
@@ -115,6 +115,11 @@
 | `Login.tsx` | `Tabs`, `Tab` (로그인/회원가입) | `muiTheme.ts` |
 | `Coin.tsx`, `CoinDetail.tsx` | `Tooltip` (☆/★ 버튼 설명, 2026-11-12 추가) | `muiTheme.ts` |
 | `ConfirmDialog.tsx` (AI 대화 삭제에서 사용) | `Dialog` + 뒤 배경 `Backdrop` (브라우저 confirm() 대체, 2026-11-12 추가) | 창 바깥 = `muiTheme.ts`(`--mui-dialog-*`), 창 안 글자·버튼 = `ConfirmDialog.css` |
+| `Sparkline.tsx` (메인 상·하위 각 줄 아래, 2026-11-13 추가) | `@mui/x-charts` 의 `SparkLineChart` + 말풍선 `ChartsTooltip` | 선 색 = props(`--color-rise/-fall`), 선 굵기·면 진하기 = sx(`--sparkline-*`), 말풍선 = `muiTheme.ts`(`MuiChartsTooltip`) |
+| `CoinChartView.tsx` (코인 상세 큰 차트) | `@mui/x-charts` 의 `LineChart` + 말풍선 | 선 색 = props, 축·보조선 = sx(tokens.css 변수), 말풍선 = `muiTheme.ts` |
+| `NotifyProvider.tsx` (화면 아래 알림) | `Snackbar`, `IconButton`, 아이콘(ErrorOutlineRounded·CheckCircleOutlineRounded·Close) | 상자 = `muiTheme.ts`(`MuiSnackbarContent`), 아이콘 색 = `NotifyProvider.css` |
+| `HeaderSearch.tsx` (상단 바 코인 검색) | `Autocomplete` (후보 목록만, 입력창은 CSS) | 후보 목록 = `muiTheme.ts`(`MuiAutocomplete`), 입력창 = `HeaderSearch.css` |
+| `Coin.tsx` (코인 목록 아래) | `Pagination` | 번호 버튼 = `muiTheme.ts`(`MuiPaginationItem`), 배치 = `Coin.css` |
 | `main.tsx` | `ThemeProvider` | — |
 
 ---
@@ -124,8 +129,8 @@
 1. ✅ (2026-11-12 반영: 제목 자리를 "무엇이든 물어보세요"/"○○에 대해 물어보세요"로) **AI 상담: "＋ 새 대화" 버튼과 제목 "새 대화"가 헷갈림** (2026-11-12 사용자 지적, "디자인 HTML 로 수정")
    - 왼쪽 버튼 `.ai-new-btn`(`pages/AiChat.tsx`) / 오른쪽 제목 `.chat-title`(`components/ChatPanel.tsx`: 새 대화일 때 "새 대화" 또는 "○○ 새 대화")
    - 예시 방향: 새 대화일 때 제목 자리를 안내 문구로 바꾸거나, 버튼 이름을 "대화 시작하기"로 바꾸는 등 — 디자인에서 결정
-2. **메인 선호 코인 6개 기준**: 추가한 순서 앞 6개(현재) / 최근 추가 6개 / 등락률 순 — 사용자 답변 대기. 개수는 `FavoriteCoins.tsx`의 `HOME_LIMIT`
-3. **스파크라인(작은 시세 그래프)** 을 메인 상·하위 "자세히" 표시에 넣을지 — 디자인 보고 결정(설계 결정 4번 보류 메모)
+2. ✅ **메인 선호 코인 6개 기준** → 제목 옆 [최근 추가 순 | 등락률 순] 전환 버튼, 그 순서의 앞 6개 (2026-11-13 사용자 결정, 반영 완료). 개수는 `FavoriteCoins.tsx`의 `HOME_LIMIT`
+3. ✅ **스파크라인(작은 시세 그래프)** → 메인 상·하위 6개(자세히·간단히) 각 줄 아래에 최근 24시간 그래프 (2026-11-13, MUI `SparkLineChart`, `Sparkline.tsx`)
 4. ✅ (8단계 + 404 예외로 반영) **글자 크기 13단계 정리** (위 4번 표)
 5. ✅ (960 / 640px 두 개로 반영) **반응형 기준 통일** (위 3번). 특히 **상단 바·코인 목록 표는 좁은 화면 처리가 아직 없음**(표 열이 많아 모바일에서 넘침 가능)
 6. **MUI 를 더 쓸지 — 디자인에서 결정** (2026-11-12 사용자 결정: 기능용 Dialog·Tooltip 은 적용 완료, 모양용은 디자인 후)
@@ -134,7 +139,7 @@
    - "답변을 작성하고 있어요…" → `CircularProgress`
    - 모바일 AI 대화 목록 → `Drawer`(옆에서 열리는 서랍)
    - 쓰지 않기로 한 것: 최소 거래대금 `Select`(기본 select 유지), 버튼·카드·표(CSS 유지)
-   - `alert()` → `Snackbar` 는 **사용자가 보류**("괜찮을 것 같아"): 선호 저장 실패(`FavoritesProvider.tsx`), 제목 변경·삭제 실패(`ChatPanel.tsx`) 3곳은 브라우저 기본 알림 유지
+   - ✅ (2026-11-13 적용) `alert()` → `Snackbar` — 처음엔 사용자가 보류("괜찮을 것 같아")했던 항목: 선호 저장 실패(`FavoritesProvider.tsx`), 제목 변경·삭제 실패(`ChatPanel.tsx`) 3곳은 브라우저 기본 알림 유지
 7. **로고·파비콘 (디자인 마무리 후 작업, 사용자 결정)**: 상단 바 로고는 지금 글자 "goin"(`Header.tsx` `.header-logo`). Vite 기본 아이콘 파일은 삭제함 → 새 아이콘을 `public/`에 넣고 `index.html`의 주석 처리된 `<link rel="icon">`을 풀 것
 8. **브라우저 탭 제목**: 모든 페이지가 "goin" 하나 (`index.html`) → 페이지별 제목(예: "비트코인 - goin")을 넣을지
 9. ✅ (App.css `:focus-visible` 청록 테두리로 통일) **키보드 포커스 표시**: 로그인 입력창만 포커스 테두리 스타일이 있고 나머지(버튼·링크)는 브라우저 기본 → 가이드에서 포커스 모양(`:focus-visible`)을 정하면 통일

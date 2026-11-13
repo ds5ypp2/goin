@@ -102,6 +102,11 @@ export async function recentMessages(conversationId: number, n: number): Promise
   return (rows as ChatMessage[]).reverse()
 }
 
+// 메시지 하나 지우기 — AI 답변을 받지 못했을 때, 먼저 저장해 둔 질문을 되돌리는 데 사용
+export async function deleteMessage(messageId: number): Promise<void> {
+  await db.query(`DELETE FROM ${TABLES.messages} WHERE id = ?`, [messageId])
+}
+
 // 메시지 추가 + 대화의 "마지막 대화 시각" 갱신 (목록 정렬용)
 export async function addMessage(
   conversationId: number,

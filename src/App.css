@@ -428,6 +428,39 @@ textarea {
   font-weight: var(--font-weight-semibold);
 }
 
+/* ---------- 붙어 있는 선택 버튼 (예: [최근 추가 순 | 등락률 순], [1일 | 1주 | 1개월]) ----------
+   사용: <div className="seg" role="group" aria-label="..."> <button className="seg-btn is-on" aria-pressed> ... </div>
+   선택된 쪽만 연한 청록 바탕 */
+.seg {
+  display: inline-flex;
+  flex: none;
+  padding: 2px; /* 예외 값: 바깥 테두리와 안쪽 버튼 사이 얇은 틈 */
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.seg-btn {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.seg-btn:hover {
+  color: var(--color-text);
+}
+
+.seg-btn.is-on {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
 /* 모바일: 페이지 제목 작게, 카드 머리 여백 줄임 */
 @media (max-width: 640px) {
   .page-title {

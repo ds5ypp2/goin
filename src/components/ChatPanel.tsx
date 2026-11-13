@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { api, ApiError } from "../utils/api"
+import { useNotify } from "../hooks/useNotify"
 import ConfirmDialog from "./ConfirmDialog"
 import Icon from "./Icon"
 import type { ChatMessage, Conversation } from "../types/ai"
@@ -32,6 +33,7 @@ type Loaded = { conversation: Conversation; messages: ChatMessage[] }
 
 function ChatPanel({ conversationId, market, conversations, limitReached, onChanged }: Props) {
   const navigate = useNavigate()
+  const notify = useNotify() // 실패 안내를 화면 아래 알림(MUI Snackbar)으로
 
   const [loaded, setLoaded] = useState<Loaded | null>(null) // 저장된 대화 (경우 1)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -136,7 +138,7 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
       setEditingTitle(null)
       onChanged()
     } catch (err) {
-      alert((err as Error).message)
+      notify((err as Error).message)
     }
   }
 
@@ -149,7 +151,7 @@ function ChatPanel({ conversationId, market, conversations, limitReached, onChan
       onChanged()
       navigate("/ai", { replace: true })
     } catch (err) {
-      alert((err as Error).message)
+      notify((err as Error).message)
     }
   }
 

@@ -1,0 +1,17 @@
+/* 스파크라인(작은 선 그래프) 상자 스타일
+   ※ 이 컴포넌트에서 MUI로 처리하는 부분
+     - 그래프 자체(선·면·마우스 오버 점·말풍선): @mui/x-charts 의 SparkLineChart
+         → 선 색 = Sparkline.tsx 의 color(tokens.css 변수), 선 굵기·면 진하기 = sx(tokens.css 변수)
+         → 말풍선 모양 = src/styles/muiTheme.ts (MuiChartsTooltip)
+   여기서는 그래프가 들어갈 상자 크기만 정함 (값은 tokens.css 변수) */
+
+.sparkline {
+  width: 100%;
+  height: var(--sparkline-height);
+}
+
+/* 데이터가 아직 없을 때: 같은 크기의 회색 상자 (App.css 의 .sk 와 같은 바탕색) */
+.sparkline.is-empty {
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+}
