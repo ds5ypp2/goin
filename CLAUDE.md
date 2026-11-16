@@ -1,4 +1,5 @@
-# goin — 프로젝트 안내서 (AI·개발자 참고용)
+     
+       # goin — 프로젝트 안내서 (AI·개발자 참고용)
 
 코인 시세를 보여주고, AI 상담을 제공하는 웹 앱입니다.
 이 파일은 다음 작업자(AI 포함)가 프로젝트 의도와 현재 상태를 빠르게 파악하도록 정리한 문서입니다.
@@ -11,7 +12,7 @@
 - 스타일 규칙 (사용자 결정):
   - **디자인은 CSS가 기본** (컴포넌트마다 `이름.css` 파일, 전체 공통은 `src/App.css`를 `main.tsx`에서 import)
   - **MUI(`@mui/material`, `@mui/icons-material`)는 꼭 필요한 경우만** (아이콘, Tooltip, Tabs 같은 기능성 컴포넌트)
-    - 현재 사용처: Header(전원 아이콘·달/해 화면 모드 아이콘·Tooltip), Login(Tabs), Coin·CoinDetail(☆ Tooltip), ConfirmDialog(Dialog), **Sparkline(`@mui/x-charts` SparkLineChart + 말풍선), CoinChartView(`LineChart`, 상세 큰 차트), NotifyProvider(Snackbar — alert() 대신), HeaderSearch(Autocomplete), Coin(Pagination)** (모두 2026-11-13). 모양용 MUI(아이콘 교체·Skeleton 등)는 디자인 후 결정 → `design/README.md` 5-6번
+    - 현재 사용처: Header(전원 아이콘·달/해 화면 모드 아이콘·Tooltip), Login(Tabs), Coin·CoinDetail(☆ Tooltip), ConfirmDialog(Dialog), **Sparkline(`@mui/x-charts` SparkLineChart + 말풍선), CoinChartView(`LineChart`, 상세 큰 차트), NotifyProvider(Snackbar — alert() 대신), HeaderSearch(Autocomplete), Coin(Pagination)** (모두 2026-11-13). 모양용 MUI(아이콘 교체·Skeleton 등)는 디자인 후 결정 → `docs/DESIGN_디자인 단계 안내.md` 5-6번
   - MUI를 쓴 컴포넌트는 **CSS 파일 맨 위 주석에 "MUI로 처리하는 부분"을 적어 둘 것**, tsx의 MUI import 줄에도 `// MUI` 주석
   - **색·글꼴·크기 값은 `src/styles/tokens.css`(CSS 변수)에만 적는다.** 글자 크기도 `--font-size-*` 변수 사용 (2026-11-12 정리) 컴포넌트 CSS에서는 `var(--color-rise)`처럼 변수만 사용 (색 코드 직접 쓰기 금지). 새 값이 필요하면 tokens.css에 변수를 추가
   - **MUI 모양은 `src/styles/muiTheme.ts`에서만 조정**하고, 값은 tokens.css 변수를 `var()`로 참조 → 디자인 가이드가 나오면 tokens.css만 고치면 전체(MUI 포함) 반영
@@ -20,12 +21,14 @@
 - 백엔드: `server/` 폴더 (Express 5 + TypeScript, Node 24가 `.ts`를 직접 실행). 프론트와 같은 저장소에 함께 커밋
 - DB: **MariaDB 10.11, `goin` 전용 데이터베이스** (사용자가 HeidiSQL로 생성). 서버는 `mysql2`(연결 풀) + `express-mysql-session`(세션). 접속 정보는 `server/.env`
 - 명령어
-  - 프론트(goin 폴더): `npm run dev` (5173) / `npm run build` (`tsc -b && vite build`) / `npm run lint`
+  - 프론트(goin 폴더): `npm run dev` (5173) / `npm run build` (`tsc -b && vite build --base=/goin/` — **배포용**, 웹 서버 `/goin/` 폴더 기준) / `npm run lint`
   - 백엔드(server 폴더): `npm run dev` (4000, 파일 저장 시 자동 재시작) / `npm run typecheck`
   - **개발 시 터미널 2개로 프론트·백엔드 둘 다 실행**해야 함. 프론트의 `/api/...` 요청은 `vite.config.ts`의 proxy가 4000번으로 전달
-  - 처음 받은 컴퓨터에서는 goin 폴더와 server 폴더 각각 `npm install` 필요 + `server/.env` 옮기기 → **자세한 순서는 `SETUP.md`**
+  - 처음 받은 컴퓨터에서는 goin 폴더와 server 폴더 각각 `npm install` 필요 + `server/.env` 옮기기 → **자세한 순서는 `docs/SETUP_개발용으로 실행하는 방법.md`**
+- 배포: **KANU 와 같은 방식** (사용자 결정 2026-11-16) — 화면 `dist/` → 웹 서버 `/goin/` 폴더(`.htaccess` + `proxy.php`), 서버 → NAS 포트 4000 → **순서는 `docs/DEPLOY_서버에 올리는 순서.md`**
+  - ⚠️ 서버 요청은 항상 `utils/api.ts`의 `api()` / `apiUrl()`을 거칠 것 (`fetch("/api/...")` 직접 사용 금지 — 배포 후 `/goin/`이 빠져 실패)
 - AI: **Claude API** (`server/src/ai.ts`). 키 `ANTHROPIC_API_KEY`, 모델 `AI_MODEL`(기본 `claude-sonnet-5-5`) — 둘 다 `server/.env`
-  - **모델 바꾸는 법 = `SETUP.md` 5-1** (`.env`의 `AI_MODEL` 수정 → 서버 다시 켜기). 기본값을 바꾸려면 `ai.ts`의 `AI_MODEL` 한 줄
+  - **모델 바꾸는 법 = `docs/SETUP_개발용으로 실행하는 방법.md` 5-1** (`.env`의 `AI_MODEL` 수정 → 서버 다시 켜기). 기본값을 바꾸려면 `ai.ts`의 `AI_MODEL` 한 줄
 
 ## 작업 규칙 (사용자 요청 — 다른 AI도 반드시 지킬 것)
 
@@ -95,7 +98,7 @@ AI 상담
    - AI상담 화면 전체에 경고 문구 상시 표시: **"기록이 오래되거나 많은 경우 지워질 수 있어요"** (코인이 많아지면 AI가 모든 대화를 기억하기 어렵기 때문)
    - 기존 "투자 판단의 책임은 본인에게 있습니다" 고지도 함께
 9. **디자인 넘기기 (기능 완성 후, 사용자 확정)**: 각 페이지 화면을 HTML+CSS로 추출(a안) → Figma에 연동해서 업로드 → UI 디자인 가이드 보드 작성 → 가이드에 맞춰 `tokens.css`(+ 필요 시 컴포넌트 CSS) 수정. 구체적인 방법은 그 단계에서 사용자에게 다시 물어볼 것
-   - **디자인 넘기기 메모 = `design/README.md`** (화면 목록·상태, 토큰 표, MUI 위치, 고칠 것, 미정 사항, 반영 후 체크리스트) — 디자인 작업 AI 는 이 파일부터 읽을 것
+   - **디자인 넘기기 메모 = `docs/DESIGN_디자인 단계 안내.md`** (화면 목록·상태, 토큰 표, MUI 위치, 고칠 것, 미정 사항, 반영 후 체크리스트) — 디자인 작업 AI 는 이 파일부터 읽을 것
    - 📝 **디자인 단계에서 고칠 것 (사용자 메모 — 지금 코드는 고치지 않음, 디자인 HTML 에서 수정)**
      1. AI 상담: 대화를 처음 시작할 때 왼쪽 **"＋ 새 대화" 버튼**과 오른쪽 **제목 "새 대화"** 가 같은 말이라 헷갈림 (2026-11-12 사용자 지적)
         - 관련 코드: `src/pages/AiChat.tsx`(버튼 `.ai-new-btn`), `src/components/ChatPanel.tsx`(제목 `.chat-title` — 새 대화일 때 "새 대화" / "○○ 새 대화")
@@ -107,7 +110,7 @@ AI 상담
     - **금액은 항상 `<Amount>{formatPrice(x)}</Amount>`처럼 `components/Amount.tsx`로 감쌈.** 가격 옆 "KRW" 표시 여부는 `format.ts`의 `SHOW_PRICE_UNIT` 한 곳에서 결정 → **현재 `false`(사용자 결정: 각 가격의 KRW 생략)**. 거래량처럼 KRW가 아닌 단위는 `<Amount unit="XRP">`로 항상 표시
     - 대신 목록·메인·상세 숫자 위에 `UnitGuide` 한 줄로 설명: "모든 가격 단위 KRW / 현재가 = 코인 1개 가격 / 전일대비 = 등락률(%)·등락 금액 / 거래대금 = 24시간 거래 총액(K/M/B/T)"
 12. **DB는 사용자가 가진 별도 DB 서버** 사용 (Supabase/Firebase 사용 안 함). 주소·종류는 추후 사용자가 제공
-    - DB 서버에 올릴 SQL은 `database/` 폴더에 모음 (테이블 설계 초안은 `database/README.md`)
+    - DB 서버에 올릴 SQL은 `database/` 폴더에 모음 (테이블 설계 초안은 `docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md`)
     - 브라우저는 DB에 직접 접속하지 않고 항상 `server/`를 거침. 접속 정보는 `server/.env`(git 제외), 견본은 `server/.env.example`
     - 따라서 로그인(회원가입·비밀번호 암호화·로그인 유지)은 **우리 서버(`server/`)에 직접 구현**
     - DB 서버 조사 결과는 아래 "DB 서버 정보" 참고
@@ -213,7 +216,7 @@ src/
 │  └─ ai.ts              # Conversation, ChatMessage, AiUsage, MarketSummary 타입 (server/src/store/conversations.ts 와 맞출 것)
 ├─ utils/
 │  ├─ format.ts          # 가격·등락률·거래대금(영어 축약 K/M/B) 표시 형식, ▲▼ 기호
-│  └─ api.ts             # 서버 요청 도우미 api<T>(url, {method, body, signal}) — 실패 시 ApiError(status, 서버 message)
+│  └─ api.ts             # 서버 요청 도우미 api<T>(url, {method, body, signal}) — 실패 시 ApiError(status, 서버 message). apiUrl(path) = 배포 폴더(BASE_URL) + 주소 → 모든 서버 요청이 거침
 └─ pages/
    ├─ Home.tsx + Home.css             # 메인 (오늘의 시장 = TopMovers, 로그인 시 선호 코인(FavoriteCoins)·AI 시장요약(MarketSummary))
    ├─ Coin.tsx + Coin.css             # 코인 목록 (☆/★ 선호, 선호만 보기(`?fav=1`이면 켜진 채 시작), 검색·헤더 클릭 정렬·▲▼, 줄 클릭 → 상세)
@@ -243,17 +246,27 @@ server/                   # 백엔드 (별도 package.json)
       ├─ aiUsage.ts      # 회원별 하루 질문 횟수 (goin_ai_usage, 한국 날짜)
       └─ summaries.ts    # 금일 시장요약 하루 1줄 (goin_market_summaries)
 
-design/                   # 디자인 넘기기 (Figma 연동)
-├─ README.md             # ★ 디자인 단계 안내: 흐름, 코드 규칙, 화면·상태 목록, 토큰 표, 아직 변수가 아닌 것, 고칠 것, 미정 사항, Figma 파일 주소(6-1)
-├─ REDESIGN_FEEDBACK.md  # 리디자인 캔버스 검토 메모 (코드 반영 전 수정 요청 1~6번)
-├─ REDESIGN_TOKENS.md    # 리디자인 토큰 표 (tokens.css 이름 | 밝게 | 어둡게 | 쓰는 곳) + 피드백 답변
+public/                   # 빌드할 때 dist/ 에 그대로 복사되는 파일 (배포용)
+├─ .htaccess             # 웹 서버 /goin/ 설정: api/ → proxy.php, 없는 주소 → index.html (새로고침 404 방지). RewriteBase /goin/
+└─ proxy.php             # /goin/api/* 를 NAS goin 서버(Express, $TARGET = …:4000)로 전달 (KANU proxy.php 를 줄인 것)
+
+README.md                 # 저장소 첫 화면: 프로젝트 한 줄 소개 + 설명서 위치 안내
+
+docs/                     # ★ 설명서 모음 (앱 실행·서버 동작에는 필요 없음, 사람이 읽는 문서만). CLAUDE.md 는 Claude 가 자동으로 읽어서 루트에 둠
+├─ DEPLOY_서버에 올리는 순서.md  # ★ 서버에 올리는 순서 (화면 = 웹 서버 /goin/, 서버 = NAS 4000), 확인 표, 문제 해결
+├─ SETUP_개발용으로 실행하는 방법.md  # 다른 컴퓨터에서 개발용으로 실행하는 순서 + AI 키·모델 바꾸기(5-1)
+├─ DATABASE_DB 설계와 HeidiSQL 실행 방법.md  # DB 연결 구조, 테이블 설계, HeidiSQL 실행 방법 (예전 database/README.md)
+├─ DESIGN_디자인 단계 안내.md  # ★ 디자인 단계 안내: 흐름, 코드 규칙, 화면·상태 목록, 토큰 표, 고칠 것, 미정 사항, Figma 파일 주소(6-1) (예전 design/README.md)
+├─ REDESIGN_FEEDBACK_리디자인 검토 메모.md  # 리디자인 캔버스 검토 메모 (코드 반영 전 수정 요청 1~6번)
+└─ REDESIGN_TOKENS_디자인 값 표.md  # 리디자인 토큰 표 (tokens.css 이름 | 밝게 | 어둡게 | 쓰는 곳) + 피드백 답변
+
+design/                   # 디자인 넘기기 (Figma 연동) — 설명은 docs/DESIGN_디자인 단계 안내.md
 └─ export/               # 화면 캡처 도구 + Figma 에 올린 HTML
    ├─ capture.mjs        # 실제 앱을 화면 없는 Edge 로 열어 화면 56장 캡처 → HTML 3개 (회원 데이터는 가짜 응답)
    ├─ shot.mjs           # 묶은 HTML 의 특정 화면을 PNG 로 확인
    └─ goin-desktop-light.html / goin-desktop-dark.html / goin-mobile.html
 
-database/                 # 별도 DB 서버에 올릴 파일 모음
-├─ README.md             # 연결 구조, 테이블 설계 초안 (goin_users, goin_favorites, goin_user_settings, goin_sessions, goin_conversations, goin_messages, goin_market_summaries)
+database/                 # 별도 DB 서버에 올릴 파일 모음 — 설명(연결 구조·테이블 설계)은 docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md
 ├─ schema/               # 표 생성 SQL — HeidiSQL에서 goin DB 선택 후 번호 순서대로 F9
 │  ├─ 001_goin_core.sql  # goin_users, goin_sessions, goin_favorites, goin_user_settings
 │  └─ 002_goin_ai.sql    # goin_conversations, goin_messages, goin_ai_usage, goin_market_summaries (7단계)
@@ -316,6 +329,19 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 ## 서버 동작 설명 (공부용)
 
 > 사용자가 프로젝트 완료 후 이 부분을 보며 서버를 공부할 예정. 서버 코드를 바꾸면 여기도 갱신할 것.
+
+### 0. 배포했을 때 요청이 흘러가는 길 (KANU 방식, docs/DEPLOY_서버에 올리는 순서.md)
+```
+[브라우저] /goin/api/coins
+   ▼
+[웹 서버 /goin/ 폴더] .htaccess: "api/ 로 시작하면 proxy.php 로"
+   ▼
+[proxy.php] curl 로 http://NAS:4000/api/coins 에 같은 요청을 보내고, 응답(Set-Cookie 포함)을 그대로 브라우저에 돌려줌
+   ▼
+[NAS goin 서버] 개발 때와 같은 Express 코드 (서버 코드는 배포용으로 바꾼 것이 없음)
+```
+- 개발 중의 Vite proxy 역할을 배포 후에는 `proxy.php`가 맡음 → 브라우저는 웹 서버하고만 이야기하므로 CORS 설정이 필요 없고, 로그인 쿠키(`goin.sid`, 경로 "/")도 그대로 오감
+- `.htaccess`의 두 번째 규칙(없는 파일 → index.html): /goin/coin/KRW-BTC 같은 화면 주소는 실제 파일이 아니라 React 가 처리 → 새로고침해도 index.html 을 주어야 404 가 안 남
 
 ### 1. 왜 서버가 따로 있나?
 - 브라우저(프론트)는 **누구나 코드를 열어 볼 수 있음** → 비밀 키(AI API 키 등)를 둘 수 없음. 서버는 사용자에게 코드가 보이지 않으므로 비밀을 지킬 수 있음.
@@ -499,6 +525,9 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - 페이지: `App.tsx`에서 상세·로그인·AI 상담·404 를 lazy (메인·코인 목록은 바로). 받는 동안 `RootLayout`의 Suspense 가 빈 자리(상단 바·푸터는 그대로)
   - 차트: `Sparkline`→`SparklineChart`, `CoinChart`→`CoinChartView` (MUI 차트 패키지가 커서 분리)
   - 결과: 첫 화면 JS 약 396KB(압축 125KB). 차트 공통 코드 290KB 는 그래프가 나올 때만
+- **배포 폴더 기준 주소(BASE_URL, 2026-11-16)**: `vite build --base=/goin/` → Vite 가 코드 안의 `import.meta.env.BASE_URL`을 "/goin/"으로 채움 (개발 중엔 "/")
+  - `<BrowserRouter basename={import.meta.env.BASE_URL}>`: 화면 주소를 /goin/ 아래로 (`<Link to="/coin">` → /goin/coin)
+  - `apiUrl("/api/coins")` = "/goin/api/coins" → 웹 서버의 `.htaccess`·`proxy.php`가 NAS 서버로 전달. 개발 중엔 "/api/coins" 그대로 (Vite proxy)
 - **"누구의 데이터인지" 함께 저장**: `FavoritesProvider`·`useMinTradePrice`는 서버에서 받은 값을 `{ userId, ... }`로 저장 → 로그아웃·다른 계정 로그인 시 effect 안에서 비우지 않아도 자동으로 무시됨 (`useCoinDetail`과 같은 방식)
 
 - **key 로 컴포넌트 초기화**(AiChat → ChatPanel): `<ChatPanel key={대화번호} />` 처럼 key 가 바뀌면 React 가 컴포넌트를 새로 만듦 → 다른 대화로 가면 입력 중 글·메시지가 자동으로 비워짐 (effect 로 상태를 비우지 않아도 됨)
@@ -526,7 +555,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 5. ✅ 메인 (상·하위 3개 `compact` 전환, `useCoins` 재사용) — 선호 코인·AI 요약은 자리만
 6. ✅ 로그인(탭: 로그인/회원가입) + 선호 코인 — 임시 JSON 저장(b안)으로 개발 후 ✅ goin DB로 전환·실제 테스트 완료. 최소 거래대금 회원별 저장 포함
 7. ✅ AI 상담 + 시장요약 — 가짜 AI로 화면·저장·횟수 제한 → **2026-11-13 Claude API 연결 완료** (`server/src/ai.ts`)
-8. ✅ 디자인 넘기기 (✅ HTML 추출 → ✅ Figma 업로드 → ✅ 가이드(리디자인 캔버스 + 토큰 표) → ✅ 코드 반영, 2026-11-12) — 안내: `design/README.md`, 값: `design/REDESIGN_TOKENS.md`
+8. ✅ 디자인 넘기기 (✅ HTML 추출 → ✅ Figma 업로드 → ✅ 가이드(리디자인 캔버스 + 토큰 표) → ✅ 코드 반영, 2026-11-12) — 안내: `docs/DESIGN_디자인 단계 안내.md`, 값: `docs/REDESIGN_TOKENS_디자인 값 표.md`
 
 ## 작업 기록
 
@@ -578,7 +607,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - 최소 거래대금 필터: `useMinTradePrice`(localStorage, 기본 1B) + TopMovers 선택 상자·"대상 n개" 표시·조건에 맞는 코인 없을 때 안내 (설계 결정 13번)
   - 이전 프로젝트(KANU) 폴더 조사 → "DB 서버 정보" 섹션 작성 (MySQL 계열, 테이블 이름 충돌 주의)
   - 금액 단위 전면 표시: `Amount` 컴포넌트 추가, 목록(현재가·등락금액·거래대금)·상세(10개 금액, 거래량은 코인 심볼)·메인 카드 모두 적용. 목록 표 제목 아래 단위는 중복이라 제거
-  - DB 테이블 이름 `goin_` 접두사로 결정 → `database/README.md` 설계 이름 변경, `goin_sessions` 추가
+  - DB 테이블 이름 `goin_` 접두사로 결정 → `docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md` 설계 이름 변경, `goin_sessions` 추가
   - 404 오류 화면 완성: 사용자 요청대로 간단한 문장("요청하신 페이지를 찾을 수 없습니다.") + 메인으로 링크, 화면 가운데 배치
   - 사용자 질문 정리: 현재가는 코인 1개 가격(축약 X), 거래대금은 24시간 거래 총액(축약 B 사용) — 둘 다 KRW지만 의미가 다름
   - 단위 표시 변경 (사용자 결정): 각 가격 옆 KRW 생략(`SHOW_PRICE_UNIT = false`), `UnitGuide`에 "현재가 = 코인 1개 가격", "거래대금 = 24시간 거래 총액" 설명 추가
@@ -605,7 +634,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - 코인 상세: ☆/★ 실제 저장, `aria-pressed`
   - 메인: `FavoriteCoins` 컴포넌트(로그인 시 "선호 코인" 구역)
   - `useMinTradePrice`: 로그인 시 서버 값 사용·저장, 비로그인 시 브라우저
-  - `database/README.md`에 `goin_user_settings` 테이블 추가
+  - `docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md`에 `goin_user_settings` 테이블 추가
 - **확인**: 서버 직접 + Vite proxy 경유 두 번 — 비로그인 401(선호·설정) / 선호 빈 목록 / 추가 / 소문자 코드 추가 / 중복 추가(변화 없음) / 없는 코인 400 / 삭제 / 설정 처음 null / 저장 / 허용 안 된 값 400 / 저장 후 조회. 테스트 데이터 삭제(`server/data` 없음 확인). build·lint·typecheck 통과. 브라우저 화면 직접 확인은 사용자에게 요청
 - **다음에 할 일 (7단계 AI 상담 + 시장요약)**
   - ⚠️ **시작 전 사용자에게 재질문** (작업 규칙 5번): AI 비용 제한(사용자별 하루 질문 횟수 등), 대화 기록 저장·정리 정책, 사용할 AI 서비스·API 키 준비
@@ -617,7 +646,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - 표 4개: `goin_users`(email UNIQUE), `goin_sessions`(express-mysql-session 형식), `goin_favorites`(PK user_id+market, 회원 삭제 시 함께 삭제), `goin_user_settings`(min_trade_price BIGINT — 100억이 INT 범위 초과)
   - DROP/DELETE/ALTER 등 없음 확인. 맨 아래 `SHOW TABLES LIKE 'goin\_%'`로 결과 확인
   - a안(전용 DB) 전환용 `CREATE DATABASE goin` / `USE goin` 은 주석으로 넣어 둠
-  - `database/README.md`에 HeidiSQL 실행 방법 정리
+  - `docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md`에 HeidiSQL 실행 방법 정리
 - **사용자**: HeidiSQL로 goin 전용 DB `goin` 생성 → "거기에 연결시켜줘"
 
 ### DB 연결 (서버 → goin DB)
@@ -644,14 +673,14 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 - **한 일**
   - build·lint·typecheck 통과, 프론트 `npm audit` 0건
   - 서버 `npm audit`에서 2건 발견: 타입 패키지 `@types/express-mysql-session` 안에 옛 mysql2(3.9.8)가 따로 설치돼 있었음 → `overrides`에 이 패키지도 추가해 최신 mysql2로 통일 → **0건**, typecheck 통과
-  - CLAUDE.md·`database/README.md`의 옛 설명 정리 (전용 DB 권한 "확인 중", 세션 "서버 메모리", "6단계 예정", 폴더 구조의 `.env` 설명, `001` 주석 풀기 안내 등) + HeidiSQL 주의점(goin 선택 확인·F5) 추가
+  - CLAUDE.md·`docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md`의 옛 설명 정리 (전용 DB 권한 "확인 중", 세션 "서버 메모리", "6단계 예정", 폴더 구조의 `.env` 설명, `001` 주석 풀기 안내 등) + HeidiSQL 주의점(goin 선택 확인·F5) 추가
 - **보류 → 결정 (2026-11-13)**: 테스트 계정 `dbtest@goin.dev` **유지**, 비밀번호 변경 기능 **만들지 않음**
 - **사용자가 해야 할 확인**: 브라우저에서 로그인·선호·설정 화면 직접 확인 (테스트 계정 사용 가능)
 - **다음에 할 일**: 7단계 — 시작 전 재질문 3가지 (AI 서비스·API 키 / 하루 질문 횟수 / 대화 기록 보관 정책)
 
 ### 다른 컴퓨터 설치 설명서
 - **사용자 질문**: "DB가 로컬에 저장된 건가?" → 아님. DB는 NAS의 DB 서버(`DB_HOST`가 도메인 이름)에 있어 어느 컴퓨터에서든 같은 데이터
-- **한 일**: 루트에 `SETUP.md` 작성 — 데이터 위치 그림, Node 24 이상, 코드 받기, `server/.env` 옮기기(USB 등 안전한 방법, git 금지), `npm install` 2곳, 터미널 2개 실행, 테스트 계정, 문제 해결 표(.env 누락·방화벽·Access denied·Node 버전 등)
+- **한 일**: 루트에 `docs/SETUP_개발용으로 실행하는 방법.md` 작성 — 데이터 위치 그림, Node 24 이상, 코드 받기, `server/.env` 옮기기(USB 등 안전한 방법, git 금지), `npm install` 2곳, 터미널 2개 실행, 테스트 계정, 문제 해결 표(.env 누락·방화벽·Access denied·Node 버전 등)
 - **사용자 결정**: 테스트 계정 `dbtest@goin.dev` **유지**
 - **진행 순서 논의**: 사용자가 "AI 서비스·API 키 준비가 오래 걸릴 것 같아 디자인을 먼저 할까" 제안 → AI 연결 방법(구조·키 발급·비용·모델) 설명 후 답변 대기. 결정 필요: AI 서비스(Claude 추천) / 결제 수단 / 모델(Opus 5.5 추천, Sonnet·Haiku 가능) / 순서(a: 가짜 AI로 화면 먼저 → 디자인 → 진짜 AI)
 
@@ -689,12 +718,12 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 ### 디자인 넘기기 전 전체 점검 (사용자 요청)
 - **점검 결과**: 프론트 build·lint, 서버 typecheck 통과 / `npm audit` 프론트·서버 0건 / 컴포넌트 CSS 색 코드 직접 사용 0건 / MUI 사용 3곳(Header 아이콘·Tooltip, Login Tabs, main ThemeProvider) 모두 `// MUI` 주석·CSS 머리 주석 있음 / `--color-text-inverse` 미사용(남겨 둠)
 - **고친 것**: 글자 크기 px 60곳이 규칙(크기 값은 tokens.css 에만) 위반 → `tokens.css`에 `--font-size-2xs`~`--font-size-display` 13단계 추가 후 전부 변수로 교체 (**값은 그대로라 화면 변화 없음**). 남은 것: `Amount.css`의 `0.75em`(비율이라 그대로)
-- **남겨 둔 것 (디자인 때 결정)**: 여백 px 약 100곳, 말풍선 모서리 12px, 글자 굵기, 반응형 기준(720/640/480/420px) → `design/README.md` 4번
-- **한 일**: `design/README.md` 작성 — 다른 AI 가 Figma 연동 디자인 작업을 이어받을 수 있게 흐름·규칙·화면 목록(상태 포함)·토큰 표·MUI 위치·고칠 것·미정 사항·체크리스트 정리
-- **다음에 할 일**: 디자인 단계 시작 — 사용자에게 `design/README.md` 6번(추출 방법, Figma 인증·연동 방식, 가이드 보드 작성자, 화면 범위, 글자 크기·여백 정리 여부) 먼저 질문
+- **남겨 둔 것 (디자인 때 결정)**: 여백 px 약 100곳, 말풍선 모서리 12px, 글자 굵기, 반응형 기준(720/640/480/420px) → `docs/DESIGN_디자인 단계 안내.md` 4번
+- **한 일**: `docs/DESIGN_디자인 단계 안내.md` 작성 — 다른 AI 가 Figma 연동 디자인 작업을 이어받을 수 있게 흐름·규칙·화면 목록(상태 포함)·토큰 표·MUI 위치·고칠 것·미정 사항·체크리스트 정리
+- **다음에 할 일**: 디자인 단계 시작 — 사용자에게 `docs/DESIGN_디자인 단계 안내.md` 6번(추출 방법, Figma 인증·연동 방식, 가이드 보드 작성자, 화면 범위, 글자 크기·여백 정리 여부) 먼저 질문
 
 ### MUI 추가 적용 + 디자인 전 빠진 것 점검 (사용자 요청)
-- **사용자 결정**: 기능용 MUI 중 ① 확인 창(Dialog) ③ Tooltip 통일은 적용, ② alert → Snackbar 는 보류("괜찮을 것 같아"). 모양용 MUI(아이콘·Skeleton·CircularProgress·Drawer)는 디자인에서 결정 → `design/README.md`에 기록
+- **사용자 결정**: 기능용 MUI 중 ① 확인 창(Dialog) ③ Tooltip 통일은 적용, ② alert → Snackbar 는 보류("괜찮을 것 같아"). 모양용 MUI(아이콘·Skeleton·CircularProgress·Drawer)는 디자인에서 결정 → `docs/DESIGN_디자인 단계 안내.md`에 기록
 - **한 일**
   - `components/ConfirmDialog.tsx` + `.css`(MUI Dialog, 취소에 먼저 포커스, 위험 버튼 빨강). `ChatPanel` 대화 삭제의 `confirm()` → ConfirmDialog
   - `muiTheme.ts`에 `MuiDialog`·`MuiBackdrop` 덮어쓰기, `tokens.css`에 `--mui-dialog-bg/-backdrop/-width`
@@ -702,10 +731,10 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - `index.html` `<html lang="en">` → `"ko"` (화면 낭독기·번역기가 한국어 페이지로 인식)
 - **점검에서 찾아 디자인 메모에 넣은 것**: 파비콘이 Vite 기본 로고, 안 쓰는 `public/icons.svg`, 탭 제목 전 페이지 "goin", 포커스 표시 스타일 없음, 상단 바·코인 표 모바일 처리 없음, 다크 모드 여부
 - **확인**: build·lint 통과, 색 코드 직접 사용 0건
-- **다음에 할 일**: 디자인 넘기기 — `design/README.md` 6번 질문(추출 방법·Figma 인증·가이드 작성자·범위·정리 범위·다크 모드) 사용자 답변 받기
+- **다음에 할 일**: 디자인 넘기기 — `docs/DESIGN_디자인 단계 안내.md` 6번 질문(추출 방법·Figma 인증·가이드 작성자·범위·정리 범위·다크 모드) 사용자 답변 받기
 
 ### 디자인 넘기기 방법 결정 + 다크 모드 (사용자 결정 2026-11-12)
-- **디자인 넘기기 결정** (`design/README.md` 6번 답변)
+- **디자인 넘기기 결정** (`docs/DESIGN_디자인 단계 안내.md` 6번 답변)
   1. 추출: **가) 실행 중인 화면을 Figma 플러그인으로 가져오기** + **Figma 커넥터 인증**(사용자가 claude.ai 커넥터 설정에서 진행 예정)
   2. 가이드 보드: **b) AI 가 초안 값 제안 → 사용자가 수정·확정**
   3. 범위: **전체 화면 + 전체 상태 + 모바일 폭까지 전부**
@@ -726,7 +755,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 ### 디자인 (1) — 화면 Figma 업로드 (2026-11-12)
 - **한 일**
   - `design/export/capture.mjs`: 화면 없는 Edge(CDP)로 실제 앱(5173)을 열어 화면 56장의 DOM+CSS 캡처 → HTML 3개. 회원 데이터 API 는 가짜 응답(DB 접근 없음), 시세만 실제
-  - Figma 새 파일 "goin 디자인"(드래프트)에 `html_to_figma`로 업로드: PC 밝게 20 / PC 어둡게 20 / 모바일 16 (페이지 3개). 주소·자세한 내용은 `design/README.md` 6-1
+  - Figma 새 파일 "goin 디자인"(드래프트)에 `html_to_figma`로 업로드: PC 밝게 20 / PC 어둡게 20 / 모바일 16 (페이지 3개). 주소·자세한 내용은 `docs/DESIGN_디자인 단계 안내.md` 6-1
   - 확인: 업로드 전 HTML 을 직접 렌더링해 원래 화면과 비교(Tooltip·Dialog·다크·모바일 배치 정상), Figma 화면 1장 확인. lint 통과
 - **다음에 할 일**: 토큰 초안(글자 크기 단계·여백·모서리·굵기·글꼴·색) 사용자 확정 → 확정값으로 Figma 가이드 보드 → `tokens.css` 반영
 - ⏸️ **대기 (사용자 결정)**: 사용자가 Figma 파일을 **다른 AI 에게 맡겨 디자인**하기로 함 → 그동안 AI 가 제안한 토큰 초안(글자 8단계·여백 4~48·모서리·Pretendard·색)은 **보류**
@@ -735,16 +764,16 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 ### 디자인 (2) — 리디자인 캔버스 + 토큰 표 (2026-11-12)
 - **배경**: Figma 좌석이 View·Starter 호출 한도 초과라 Figma 에 직접 쓸 수 없음 → 리디자인을 **claude.ai 디자인 캔버스**(https://claude.ai/artifact/CR7v3y2UPe4CDTTFcA2GBG, 56장, 공통 스타일 `project/goin.css`)로 작성
 - **한 일**
-  - 다른 AI 의 검토 메모 `design/REDESIGN_FEEDBACK.md`(1~6번) 반영: 변수 이름을 `tokens.css` 이름으로 통일, 글자 크기 8단계(+404 숫자), 굵기·줄 간격 3단계, 여백 `--space-*`(4px 단계), 모서리 4종, 반응형 960/640px, 404 상단 바·푸터 제거, 로그인 Tabs, 전원 아이콘 초록/빨강 복원, AI 경고 원래 문구, 새 대화 제목 문구("무엇이든 물어보세요"), 자세히/간단히 전환·추천 질문 삭제
-  - `design/REDESIGN_TOKENS.md`: 토큰 표(밝게/어둡게 값·쓰는 곳) + 이전 글자 크기 변수 → 새 변수 대응표 + 피드백 5번 답변 + 코드 반영 순서
+  - 다른 AI 의 검토 메모 `docs/REDESIGN_FEEDBACK_리디자인 검토 메모.md`(1~6번) 반영: 변수 이름을 `tokens.css` 이름으로 통일, 글자 크기 8단계(+404 숫자), 굵기·줄 간격 3단계, 여백 `--space-*`(4px 단계), 모서리 4종, 반응형 960/640px, 404 상단 바·푸터 제거, 로그인 Tabs, 전원 아이콘 초록/빨강 복원, AI 경고 원래 문구, 새 대화 제목 문구("무엇이든 물어보세요"), 자세히/간단히 전환·추천 질문 삭제
+  - `docs/REDESIGN_TOKENS_디자인 값 표.md`: 토큰 표(밝게/어둡게 값·쓰는 곳) + 이전 글자 크기 변수 → 새 변수 대응표 + 피드백 5번 답변 + 코드 반영 순서
   - 브랜치 `design/redesign-tokens` (커밋 안 함)
 - **확인**: 캔버스 화면은 claude.ai 로그인이 필요해 AI 가 직접 렌더링 확인 못 함 → 사용자 확인 필요 (특히 390px 화면이 `@media` 로 한 열로 바뀌는지)
-- **다음에 할 일**: 사용자·검토 AI 가 토큰 표 확정 → `tokens.css`·컴포넌트 CSS·`muiTheme.ts`·`ChatPanel.tsx`(새 대화 제목) 반영 → `design/README.md` 7번 체크리스트
+- **다음에 할 일**: 사용자·검토 AI 가 토큰 표 확정 → `tokens.css`·컴포넌트 CSS·`muiTheme.ts`·`ChatPanel.tsx`(새 대화 제목) 반영 → `docs/DESIGN_디자인 단계 안내.md` 7번 체크리스트
 
 ### 디자인 (3) — 리디자인 코드 반영 (2026-11-12)
 - **사용자 확인**: 캔버스 모바일 화면이 한 열로 잘 쌓임 → "그대로 작업" (브랜치 `design/redesign-tokens`)
 - **한 일**
-  - `tokens.css`: `REDESIGN_TOKENS.md` 값 전부 반영 (청록 주요 색, 회색 바탕 + 흰 카드, IBM Plex 글꼴, 글자 8단계, 굵기·줄 간격, `--space-*`, 모서리 4종, `--shadow-card/-dialog`, 새 색 `--color-surface`·`*-subtle`). `index.html`에 Google Fonts
+  - `tokens.css`: `docs/REDESIGN_TOKENS_디자인 값 표.md` 값 전부 반영 (청록 주요 색, 회색 바탕 + 흰 카드, IBM Plex 글꼴, 글자 8단계, 굵기·줄 간격, `--space-*`, 모서리 4종, `--shadow-card/-dialog`, 새 색 `--color-surface`·`*-subtle`). `index.html`에 Google Fonts
   - 글자 크기 이전 이름 → 새 이름 일괄 교체 (예전 sm 12px → 새 xs 등, 이름이 겹쳐서 2단계 치환)
   - 공통 부품을 `App.css`에 모음 (위 폴더 구조 참고) + `components/Icon.tsx`
   - 화면별: 상단 바(가운데 폭·로고 마름모·네모 아이콘 버튼), 푸터, 단위 안내 칩, 메인(제목 줄을 TopMovers 가 그림 — 최소 거래대금 선택이 TopMovers 상태라서), 선호 코인 3열 격자, AI 요약 카드, 코인 목록(카드 안 표·검색 상자·선호만 보기 상자·로딩 상자·빈/오류 상태), 코인 상세(심볼 배지·숫자 칸 격자·**52주 위치 막대**·AI상담 카드), 로그인(카드 위 탭·안내 상자), AI 상담(사용량 막대·말풍선·점 세 개·입력 상자·이어가기/새 대화 선택 카드), 404(큰 404 + 버튼), 확인 창
@@ -760,7 +789,7 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
   - 회원가입 오류: 캔버스는 칸마다 오류 문구 → 코드는 기존대로 한 번에 하나(안내 상자). 칸별 표시는 기능 변경이라 보류
 - **확인**: `npm run build`·`npm run lint` 통과, 색 코드 직접 사용 0건, 정의 안 된 변수 0건. 캡처 도구로 56장 다시 찍어 PC 밝게/어둡게 확인 + 실제 앱을 390px·768px 로 열어 모바일·태블릿 확인(가로 넘침 없음)
   - 참고: 캡처 도구는 `@media`→`@container` 로 바꾸므로 `tokens.css`의 모바일 변수(상단 바 56px 등)는 캡처 HTML 에서 적용 안 됨. 실제 앱은 정상
-- **다음에 할 일**: 사용자 화면 확인 → 커밋 여부 결정. 남은 디자인 항목: 로고·파비콘, 페이지별 탭 제목 (`design/README.md` 5번 7·8)
+- **다음에 할 일**: 사용자 화면 확인 → 커밋 여부 결정. 남은 디자인 항목: 로고·파비콘, 페이지별 탭 제목 (`docs/DESIGN_디자인 단계 안내.md` 5번 7·8)
 
 ### 디자인 (4) — 리디자인 main 합치기 (2026-11-13)
 - **사용자**: GitHub 에서 받아 와 달라고 요청 → `main`엔 새 커밋 없고 브랜치 `design/redesign-tokens`(커밋 `13de753`)만 있어 그 브랜치를 받아 build·lint 통과 확인 → 사용자 화면 확인 후 **"현 디자인으로 가자"**
@@ -858,6 +887,19 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 - **확인**: build·lint 통과, `src`에 `--color-text-muted` 사용 0건 (설명 주석만)
 - 참고: `design/export/*.html`(예전 캡처 HTML)에는 옛 변수 이름이 남아 있지만 그 시점 화면을 그대로 떠 둔 기록이라 그대로 둠
 
+### 배포 준비 — KANU 방식 (2026-11-16)
+- **사용자 결정**: "저번 KANU 올리는 방식이랑 동일하게" (나안: 화면은 웹 서버 폴더 + `proxy.php`, 서버는 NAS)
+- **KANU 조사** (읽기만): `KANU-COOP/KANU/public/proxy.php`·`.htaccess`(`/KANU/` 폴더, `api|uploads` → proxy.php → NAS :3000), `vite build --base=/KANU/`, `BrowserRouter basename={import.meta.env.BASE_URL}`, `fetch(import.meta.env.BASE_URL + "api/...")`
+- **한 일**
+  - `package.json` build = `tsc -b && vite build --base=/goin/`
+  - `utils/api.ts`에 `apiUrl()` 추가, `api()`가 자동으로 사용. 직접 `fetch("/api…")`하던 5개 파일 7곳(`AuthProvider`·`FavoritesProvider`·`useCoins`·`useCoinDetail`·`useMinTradePrice`)을 `apiUrl()`로 → 직접 `/api` fetch 0건
+  - `main.tsx` `BrowserRouter basename`
+  - `public/.htaccess`(RewriteBase /goin/, api/ → proxy.php, SPA 새로고침) + `public/proxy.php`(KANU 것에서 업로드 처리 제거, 타임아웃 90초 — AI 답변용, `$TARGET = 'http://zoomedia.synology.me:4000'`)
+  - `docs/DEPLOY_서버에 올리는 순서.md` 작성: 구조 그림, 화면 올리기(숨김 파일 .htaccess 주의), NAS 서버(Node 22.18+, node_modules 빼고 복사, `.env`, `npm install --omit=dev`, `npm start`, 계속 켜 두기, 포트 4000 열기), 확인 표, 문제 해결, 폴더 이름 바꾸는 법
+  - 서버 코드는 바꾸지 않음 (쿠키 경로 "/"·도메인 미지정·secure 꺼짐 → KANU 처럼 proxy 를 거쳐도 로그인 유지)
+- **확인**: build·lint 통과. `dist/`에 `.htaccess`·`proxy.php`·`index.html`·`assets`(경로 /goin/assets/…) 확인. **배포 흉내 테스트**: `dist`를 /goin/ 으로 띄우고 /goin/api 를 로컬 서버로 전달(임시 vite preview 설정, PHP 대신) → /goin/, /goin/coin/KRW-BTC(하위 주소), /goin/login 모두 index.html, /goin/api/health·coins·auth/me 정상, 실제 브라우저로 상세 화면·차트(나중에 불러오는 파일 포함)·상단 바 링크(/goin/coin …) 정상. 개발(`npm run dev`)은 기준 "/" 라 그대로
+- **다음에 할 일 (사용자)**: NAS 에서 `node -v` 확인(22.18 이상), 포트 4000 열기, `docs/DEPLOY_서버에 올리는 순서.md` 순서대로 올리기. `proxy.php`의 NAS 주소·포트가 다르면 알려 주기
+
 ## 알려진 문제 / TODO
 
 - ✅ (해결) `layouts` 폴더 import 경로 대소문자 불일치 → `./layouts/RootLayout`으로 수정 완료.
@@ -871,4 +913,15 @@ AI 상담·시장요약은 **Claude API**(서버 `ai.ts`, 키는 `server/.env`�
 - ✅ (해결) 세션 서버 메모리 저장 → `goin_sessions` 표에 저장.
 - DB 계정이 모든 DB 전체 권한(`ALL PRIVILEGES ON *.*`) → 배포 전 goin DB만 쓸 수 있는 제한 계정으로 바꾸는 것 권장.
 - `SESSION_SECRET` 미설정 시 개발용 임시 값 사용 + 경고 출력 → 배포 전 반드시 `server/.env`에 설정.
-- 배포 시 proxy가 없으므로 프론트·서버 연결 방법(같은 도메인 배포 또는 CORS 설정) 결정 필요. (이전 프로젝트 KANU는 `proxy.php` + `.htaccess` 방식)
+- ✅ (결정) 배포 시 프론트·서버 연결 = KANU 와 같은 `proxy.php` + `.htaccess` 방식 (2026-11-16, `docs/DEPLOY_서버에 올리는 순서.md`). 남은 것: NAS 의 Node 버전(22.18 이상 필요) 확인, 포트 4000 열기, 서버 계속 켜 두는 방법
+
+### 설명서 폴더 정리 (2026-11-16)
+- **사용자 요청**: "서버나 작동 방식에 필요 없는 설명서는 하나의 폴더로"
+- **한 일**: `docs/` 폴더 생성 → `SETUP.md`·`DEPLOY.md`(루트), `database/README.md` → `docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md`, `design/README.md` → `docs/DESIGN_디자인 단계 안내.md`, `design/REDESIGN_FEEDBACK.md`·`REDESIGN_TOKENS.md` → `docs/` (git 기록 유지되게 `git mv`)
+  - 문서·SQL 주석·`server/src/db.ts` 주석 안의 옛 경로를 모두 새 경로로 교체, 폴더 구조 갱신
+  - `CLAUDE.md`는 Claude 가 자동으로 읽는 파일이라 루트에 그대로. 루트 `README.md`(Vite 기본 영어 안내)는 프로젝트 소개 + 설명서 목록으로 교체
+  - 코드 동작 변화 없음 (바뀐 코드는 주석뿐)
+
+### 설명서 이름 변경 (2026-11-16, 사용자)
+- 사용자가 설명서를 `공부용goin` 폴더로 옮겨 이름을 `영어이름_내용.md`로 바꿈 → AI 가 나머지 5개도 같은 형식으로 변경, 문서끼리 가리키는 이름 수정
+- 사용자가 그 복사본을 프로젝트 `docs/`에 다시 넣음 → `CLAUDE.md`·`README.md`·SQL 주석·`db.ts` 주석의 경로를 새 이름으로 교체 (공부용 폴더와 `docs/`는 따로 관리 — 한쪽을 고치면 다른 쪽은 그대로)

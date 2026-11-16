@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react"
 import type { CoinDetail } from "../types/coin"
+import { apiUrl } from "../utils/api"
 
 const REFRESH_MS = 5000
 
@@ -26,7 +27,7 @@ export function useCoinDetail(market: string) {
 
     async function load() {
       try {
-        const res = await fetch(`/api/coins/${market}`, { signal: controller.signal })
+        const res = await fetch(apiUrl(`/api/coins/${market}`), { signal: controller.signal })
         // 400(형식 오류)·404(없는 코인)는 다시 시도해도 같으므로 폴링 중단
         if (res.status === 400 || res.status === 404) {
           clearInterval(timer)

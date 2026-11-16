@@ -4,13 +4,12 @@ goin의 데이터(회원, 선호 코인, AI 상담 기록 등)는 **별도의 DB
 이 폴더는 그 DB 서버에 **업로드(실행)할 SQL 파일**을 모아 두는 곳입니다.
 
 > 상태 (2026-11-12): **MariaDB 10.11, goin 전용 데이터베이스 `goin`** (사용자가 HeidiSQL로 생성). 서버(`server/`)가 이 DB에 연결됨.
-> 표는 `schema/001_goin_core.sql`을 HeidiSQL에서 실행해 만듦 (전용 DB지만 표 이름 `goin_` 접두사는 그대로 유지).
+> 표는 `database/schema/001_goin_core.sql`을 HeidiSQL에서 실행해 만듦 (전용 DB지만 표 이름 `goin_` 접두사는 그대로 유지).
 
 ## 폴더 구성
 
 ```
-database/
-├─ README.md        # 이 파일 (설계·업로드 방법)
+database/           # (설명서는 공부용 폴더로 옮김, 2026-11-16)
 ├─ schema/          # 테이블 만들기 SQL (번호 순서대로 실행)
 │                   #   예) 001_users.sql, 002_favorites.sql ...
 └─ seed/            # (선택) 개발용 샘플 데이터 SQL
@@ -101,7 +100,7 @@ DB 서버는 **MariaDB 10.11** (HeidiSQL 상태 표시줄에서 확인). 이전 
 
 1. HeidiSQL로 DB 서버에 접속
 2. 왼쪽 목록에서 **`goin` 데이터베이스를 클릭해서 선택** (사용자가 만든 goin 전용 DB)
-3. `schema/` 안의 파일을 **번호 순서대로** 열어서 **F9(전체 실행)**
+3. `database/schema/` 안의 파일을 **번호 순서대로** 열어서 **F9(전체 실행)**
    - `001_goin_core.sql` — 회원 / 로그인 상태 / 선호 코인 / 회원 설정 (6단계)
    - `002_goin_ai.sql` — AI 상담 대화 / 메시지 / 하루 질문 횟수 / 금일 시장요약 (7단계)
 4. 각 파일 맨 아래 `SHOW TABLES LIKE 'goin\_%'` 결과로 표가 만들어졌는지 확인

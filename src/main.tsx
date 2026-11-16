@@ -20,7 +20,8 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         {/* FavoritesProvider: 로그인 정보가 필요하므로 AuthProvider 안쪽 */}
         <FavoritesProvider>
-          <BrowserRouter>
+          {/* basename = 배포 폴더(/goin/). 개발 중엔 "/" → 페이지 주소가 /goin/coin 처럼 폴더 아래로 잡힘 (KANU 와 같은 방식) */}
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <App />
           </BrowserRouter>
         </FavoritesProvider>

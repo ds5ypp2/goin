@@ -2,7 +2,7 @@
    - 접속 정보는 server/.env (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME) — git 에 올라가지 않음
    - 연결 풀(pool): 미리 몇 개의 연결을 열어 두고 요청마다 빌려 쓰고 돌려줌
      → 요청마다 새로 접속하는 것보다 빠르고, 동시에 여러 요청을 처리할 수 있음
-   - 표 이름은 TABLES 한 곳에 모아 둠 (설계: 모든 표 이름 앞에 goin_ — database/README.md) */
+   - 표 이름은 TABLES 한 곳에 모아 둠 (설계: 모든 표 이름 앞에 goin_ — docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md) */
 
 import mysql from "mysql2/promise"
 

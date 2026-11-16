@@ -4,7 +4,7 @@
 --
 -- [실행 방법 — HeidiSQL]
 --   1) 왼쪽 목록에서 goin 테이블을 넣을 데이터베이스를 클릭해서 선택
---      (지금 결정: 기존 DB 를 같이 쓰고 모든 표 이름 앞에 goin_ — database/README.md 참고)
+--      (지금 결정: 기존 DB 를 같이 쓰고 모든 표 이름 앞에 goin_ — docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md 참고)
 --   2) 파일 > SQL 파일 불러오기 로 이 파일 열기 (또는 새 쿼리 탭에 전체 붙여넣기)
 --   3) F9 (전체 실행)
 --   4) 맨 아래 SHOW TABLES 결과에 goin_ 표 4개가 보이면 성공
@@ -20,7 +20,7 @@
 -- CREATE DATABASE IF NOT EXISTS goin DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 -- USE goin;
 --
--- 표 구조를 바꾸면 이 파일, database/README.md, server/src/store/ 의 코드를 같이 고칠 것
+-- 표 구조를 바꾸면 이 파일, docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md, server/src/store/ 의 코드를 같이 고칠 것
 -- =========================================================
 
 

@@ -7,10 +7,11 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { AuthContext, type User } from "./authContext"
+import { apiUrl } from "../utils/api"
 
 // 서버에 JSON 을 보내고, 실패하면 서버가 준 안내 문구로 오류를 던짐 → 화면에서 catch 해서 표시
 async function postJson<T>(url: string, body?: unknown): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -28,7 +29,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   // 처음 한 번: 로그인 상태 확인
   useEffect(() => {
-    fetch("/api/auth/me")
+    fetch(apiUrl("/api/auth/me"))
       .then((res) => (res.ok ? res.json() : null))
       .then((me: User | null) => setUser(me))
       .catch(() => setUser(null)) // 서버가 꺼져 있으면 비로그인으로 취급

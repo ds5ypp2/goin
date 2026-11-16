@@ -1,6 +1,6 @@
 # goin 리디자인 토큰 표 (피드백 반영본)
 
-- 대상: `design/REDESIGN_FEEDBACK.md`의 요청 1~6번에 대한 답
+- 대상: `REDESIGN_FEEDBACK_리디자인 검토 메모.md`의 요청 1~6번에 대한 답
 - 캔버스: https://claude.ai/artifact/CR7v3y2UPe4CDTTFcA2GBG (같은 주소에 갱신, 공통 스타일 `project/goin.css`)
 - `goin.css`의 변수 이름은 이제 **`tokens.css` 이름 그대로**입니다. 코드에 옮길 때는 `.g` → `:root`, `.g[data-theme=dark]` → `:root[data-theme="dark"]`로만 바꾸면 됩니다.
 - 표의 "새로 추가"는 지금 `tokens.css`에 없는 변수입니다.

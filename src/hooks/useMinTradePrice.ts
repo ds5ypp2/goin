@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from "react"
 import { useAuth } from "./useAuth"
+import { apiUrl } from "../utils/api"
 
 const STORAGE_KEY = "goin.minTradePrice" // 브라우저 저장 이름표 (다른 값과 겹치지 않게 앞에 goin.)
 
@@ -49,7 +50,7 @@ export function useMinTradePrice() {
   useEffect(() => {
     if (!user) return
     const controller = new AbortController()
-    fetch("/api/settings", { signal: controller.signal })
+    fetch(apiUrl("/api/settings"), { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { minTradePrice: number | null } | null) => {
         if (data) setServer({ userId: user.id, value: data.minTradePrice })
@@ -67,7 +68,7 @@ export function useMinTradePrice() {
     writeLocal(value)
     if (user) {
       setServer({ userId: user.id, value })
-      fetch("/api/settings", {
+      fetch(apiUrl("/api/settings"), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ minTradePrice: value }),

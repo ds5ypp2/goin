@@ -10,6 +10,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { FavoritesContext } from "./favoritesContext"
 import { useAuth } from "../hooks/useAuth"
 import { useNotify } from "../hooks/useNotify"
+import { apiUrl } from "../utils/api"
 
 type Saved = { userId: number; markets: string[] }
 
@@ -22,7 +23,7 @@ function FavoritesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return
     const controller = new AbortController()
-    fetch("/api/favorites", { signal: controller.signal })
+    fetch(apiUrl("/api/favorites"), { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : []))
       .then((markets: string[]) => setSaved({ userId: user.id, markets }))
       .catch(() => {}) // 취소·서버 꺼짐 → 무시 (빈 목록으로 보임)
@@ -46,7 +47,7 @@ function FavoritesProvider({ children }: { children: ReactNode }) {
 
     // 2) 서버에 저장 → 서버가 돌려준 최신 목록으로 맞춤
     try {
-      const res = await fetch(`/api/favorites/${market}`, { method: adding ? "PUT" : "DELETE" })
+      const res = await fetch(apiUrl(`/api/favorites/${market}`), { method: adding ? "PUT" : "DELETE" })
       if (!res.ok) throw new Error()
       setSaved({ userId: user.id, markets: await res.json() })
     } catch {

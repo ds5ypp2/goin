@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react"
 import type { Coin } from "../types/coin"
+import { apiUrl } from "../utils/api"
 
 const REFRESH_MS = 5000
 
@@ -19,7 +20,7 @@ export function useCoins() {
 
     async function load() {
       try {
-        const res = await fetch("/api/coins", { signal: controller.signal })
+        const res = await fetch(apiUrl("/api/coins"), { signal: controller.signal })
         if (!res.ok) throw new Error()
         setCoins(await res.json())
         setError(null)

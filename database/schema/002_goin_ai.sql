@@ -19,7 +19,7 @@
 --   - 회원당 최근 대화 20개만 보관    → 21번째 대화를 만들면 가장 오래된 대화를 서버가 삭제 (MAX_CONVERSATIONS)
 --   - AI 에게는 최근 메시지 20개만 보냄 → DB 에는 전부 저장 (AI_CONTEXT_MESSAGES)
 --
--- 표 구조를 바꾸면 이 파일, database/README.md, server/src/store/ 의 코드를 같이 고칠 것
+-- 표 구조를 바꾸면 이 파일, docs/DATABASE_DB 설계와 HeidiSQL 실행 방법.md, server/src/store/ 의 코드를 같이 고칠 것
 -- =========================================================
 
 
